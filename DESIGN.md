@@ -31,3 +31,16 @@ Work in phases and STOP after each one so I can test and commit:
 - Phase 3: restyle each tool page, one at a time: Deal Screener, Live Federal Search, Document Analyzer, Cicero panel, CFIUS slider, then About / How It Works / Questions / Privacy / Security.
 - Phase 4: add the four interactions above, one at a time.
 After every phase, list exactly what I should test, and run through the feature checklist in CLAUDE.md. Never remove a feature to make a design work.
+
+## Phase 5 (later, only after Phase 4 is tested): second-wave micro-interactions
+Subtle, 150-250ms, reduced-motion safe. Build one at a time:
+- Toggle squash and checkbox check on settings controls
+- Sliding active indicator (tap pill glide) for top nav and language picker
+- Number pop-in for CFIUS percentage and risk counts
+- Text swap on button labels and on language change
+- Success check / icon swap on Copy
+- Error shake on empty input or failed request
+- Input clear with dissolve (Cicero and search fields)
+- Shimmer text for "Generating analysis..." and gentle text reveal for results
+- Arrow-shift hover on official-resource links
+Do NOT build: confetti, like/heart, tilt effects, magnetic buttons, card/avatar stacks.
