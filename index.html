@@ -1560,8 +1560,6 @@
           <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a6dbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><div><strong>Text Selection Toolbar</strong><span>Highlight any output text to Explain, Simplify, or Define Term instantly</span></div></div>
           <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a6dbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><div><strong>Export &amp; Copy</strong><span>Download any analysis as a formatted PDF or copy to clipboard</span></div></div>
           <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a6dbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><div><strong>Related Official Resources</strong><span>Each output links to relevant official regulatory portals for further verification — OFAC, CFIUS, BIS, USTR</span></div></div>
-          <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a6dbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><div><strong>Attorney-Focused Output</strong><span>Results formatted as legal memos with risk ratings, R&amp;W flags, due diligence checklists</span></div></div>
-          <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a6dbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg><div><strong>Live Status Display</strong><span>See exactly which federal databases are being queried in real time</span></div></div>
           <div class="how-feature-chip" style="border-color:#2a4a8a;background:linear-gradient(135deg,#0d1929,#111f36)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a6dbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="9" cy="12" r="2" fill="#4a6dbf"></circle></svg><div><strong>CFIUS Ownership Slider</strong><span>Drag to instantly see how changing foreign ownership % flips mandatory CFIUS filing requirements, with live legal citations</span></div></div>
         </div>
         <div class="how-demos-title">Interactive Demos</div>
@@ -2192,7 +2190,7 @@
       const messages = history ? [...history, {role:"user",content:userMessage}] : [{role:"user",content:userMessage}];
       const tokens = maxTokens || 2000;
       const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:tokens,system:systemPrompt,messages})});
-      const d = await r.json(); if (d.content && d.content[0]) return d.content[0].text; throw new Error(JSON.stringify(d));
+      const d = await r.json(); if (d.content && d.content.some(b=>b.type==="text")) return d.content.filter(b=>b.type==="text").map(b=>b.text).join(""); throw new Error(JSON.stringify(d));
     }
     async function callClaudeWithSearch(systemPrompt, userMessage, history, maxTokens) {
       const messages = history ? [...history, {role:"user",content:userMessage}] : [{role:"user",content:userMessage}];
@@ -2201,13 +2199,13 @@
       // Claude may emit multiple text blocks while it searches (e.g. "I'll search for...").
       // Only the FINAL text block, written after all tool calls finish, is the actual answer —
       // everything earlier is process narration and must not leak into the rendered output.
-      const textBlocks = d.content.filter(b=>b.type==="text");
+      const lastNonText = d.content.reduce((a,b,i)=>(b.type!=="text"&&b.type!=="thinking")?i:a,-1); const finalBlocks = d.content.slice(lastNonText+1).filter(b=>b.type==="text"); const textBlocks = finalBlocks.length ? finalBlocks : d.content.filter(b=>b.type==="text");
       if (!textBlocks.length) throw new Error("No text response received");
-      return textBlocks.map(b=>b.text).join('\n');
+      return textBlocks.map(b=>b.text).join('');
     }
     async function callClaudeWithImage(systemPrompt, imageData, imageType, context) {
       const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:2000,system:systemPrompt,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:imageType,data:imageData}},{type:"text",text:context?"Additional context: "+context+"\n\nPlease analyze this document image for trade risk.":"Please analyze this document image for trade risk."}]}]})});
-      const d = await r.json(); if (d.content && d.content[0]) return d.content[0].text; throw new Error(JSON.stringify(d));
+      const d = await r.json(); if (d.content && d.content.some(b=>b.type==="text")) return d.content.filter(b=>b.type==="text").map(b=>b.text).join(""); throw new Error(JSON.stringify(d));
     }
 
     /* RENDER HELPERS */
@@ -2901,9 +2899,9 @@
       try{
         const r=await fetch(API_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:300,messages:[{role:"user",content:"CFIUS expert. Deal: "+cfiusDealContext+"\n\nIn 3-4 sentences: (1) Is mandatory CFIUS declaration required at "+value+"% under 31 CFR Part 800? (2) Which threshold rule applies? (3) Does this change the recommendation? (4) One restructuring suggestion. "+NO_MARKDOWN+getOutputLanguageInstruction()}]})});
         const d=await r.json();
-        if(d.content&&d.content[0]){
+        if(d.content&&d.content.some(b=>b.type==="text")){
           analysisBox.className='cfius-analysis-box';
-          analysisBox.textContent=stripMarkdown(d.content[0].text);
+          analysisBox.textContent=stripMarkdown(d.content.filter(b=>b.type==="text").map(b=>b.text).join(""));
           document.getElementById('cfiusSource').textContent=(t.cfiusLiveAnalysisLabel||'Live analysis')+' · 31 CFR Part 800 · '+new Date().toLocaleTimeString();
         }
       }catch(err){
