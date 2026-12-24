@@ -2191,12 +2191,12 @@
     async function callClaude(systemPrompt, userMessage, history, maxTokens) {
       const messages = history ? [...history, {role:"user",content:userMessage}] : [{role:"user",content:userMessage}];
       const tokens = maxTokens || 2000;
-      const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-5",max_tokens:tokens,system:systemPrompt,messages})});
+      const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:tokens,system:systemPrompt,messages})});
       const d = await r.json(); if (d.content && d.content[0]) return d.content[0].text; throw new Error(JSON.stringify(d));
     }
     async function callClaudeWithSearch(systemPrompt, userMessage, history, maxTokens) {
       const messages = history ? [...history, {role:"user",content:userMessage}] : [{role:"user",content:userMessage}];
-      const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-5",max_tokens:maxTokens||2000,system:systemPrompt,tools:[{type:"web_search_20250305",name:"web_search"}],messages})});
+      const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:maxTokens||2000,system:systemPrompt,tools:[{type:"web_search_20250305",name:"web_search"}],messages})});
       const d = await r.json(); if (!d.content) throw new Error(JSON.stringify(d));
       // Claude may emit multiple text blocks while it searches (e.g. "I'll search for...").
       // Only the FINAL text block, written after all tool calls finish, is the actual answer —
@@ -2206,7 +2206,7 @@
       return textBlocks.map(b=>b.text).join('\n');
     }
     async function callClaudeWithImage(systemPrompt, imageData, imageType, context) {
-      const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-5",max_tokens:2000,system:systemPrompt,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:imageType,data:imageData}},{type:"text",text:context?"Additional context: "+context+"\n\nPlease analyze this document image for trade risk.":"Please analyze this document image for trade risk."}]}]})});
+      const r = await fetch(API_ENDPOINT, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:2000,system:systemPrompt,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:imageType,data:imageData}},{type:"text",text:context?"Additional context: "+context+"\n\nPlease analyze this document image for trade risk.":"Please analyze this document image for trade risk."}]}]})});
       const d = await r.json(); if (d.content && d.content[0]) return d.content[0].text; throw new Error(JSON.stringify(d));
     }
 
@@ -2899,7 +2899,7 @@
       analysisBox.className='cfius-analysis-box loading';
       analysisBox.textContent=(t.cfiusAnalyzingText||'Analyzing CFIUS implications at {pct}% ownership...').replace(/\{pct\}/g, value);
       try{
-        const r=await fetch(API_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-5",max_tokens:300,messages:[{role:"user",content:"CFIUS expert. Deal: "+cfiusDealContext+"\n\nIn 3-4 sentences: (1) Is mandatory CFIUS declaration required at "+value+"% under 31 CFR Part 800? (2) Which threshold rule applies? (3) Does this change the recommendation? (4) One restructuring suggestion. "+NO_MARKDOWN+getOutputLanguageInstruction()}]})});
+        const r=await fetch(API_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:300,messages:[{role:"user",content:"CFIUS expert. Deal: "+cfiusDealContext+"\n\nIn 3-4 sentences: (1) Is mandatory CFIUS declaration required at "+value+"% under 31 CFR Part 800? (2) Which threshold rule applies? (3) Does this change the recommendation? (4) One restructuring suggestion. "+NO_MARKDOWN+getOutputLanguageInstruction()}]})});
         const d=await r.json();
         if(d.content&&d.content[0]){
           analysisBox.className='cfius-analysis-box';
