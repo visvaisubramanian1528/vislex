@@ -34,3 +34,5 @@ AI legal-tech tool for CFIUS, sanctions/OFAC, export-control and tariff screenin
 
 ## Design work (current project: redesign)
 Goal: a distinctive, restrained, professional look with purposeful micro-interactions, without losing any feature above. Calm and precise, not flashy. Avoid generic "AI" looks (glowing gradients, glass cards, effects everywhere). Respect `prefers-reduced-motion`. Work on the `redesign` branch only, in small steps, and tell me what to test after each step.
+
+Before any design work, read DESIGN.md and follow its phases.
