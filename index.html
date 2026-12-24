@@ -163,6 +163,7 @@
     .risk-HIGH{background:rgba(180,90,20,0.2);color:#e09050;border:1px solid #5a3010}
     .risk-MEDIUM{background:rgba(160,140,20,0.2);color:#d0c040;border:1px solid #5a4a10}
     .risk-LOW{background:rgba(30,140,60,0.2);color:#50d080;border:1px solid #0a4a20}
+    .risk-UNAVAILABLE{background:rgba(90,122,154,0.2);color:#9ab0c8;border:1px solid #2a3a5a}
     .result-section{padding:24px 28px;border-bottom:1px solid #1a2d45}
     .result-section:last-child{border-bottom:none}
     .result-section p{font-size:14px;color:#b0c0d8;line-height:1.75;margin:0}
@@ -2289,7 +2290,7 @@
 
     function parseDealPlain(raw) {
       const clean=stripMarkdown(raw),data={};
-      const rm=clean.match(/RISK\s*RATING[:\s]*(CRITICAL|HIGH|MEDIUM|LOW)/i); data.rating=rm?rm[1].toUpperCase():'HIGH';
+      const rm=clean.match(/RISK\s*RATING[:\s]*(CRITICAL|HIGH|MEDIUM|LOW)/i); data.rating=rm?rm[1].toUpperCase():null;
       const sm=clean.match(/DEAL SUMMARY[:\n]+([\s\S]*?)(?=\n\n|\n[A-Z0-9]+\.|\n##)/i); data.dealSummary=sm?escapeHtml(sm[1].trim()):'';
       const stm=clean.match(/DEAL STOPPERS[:\n]+([\s\S]*?)(?=\n\n[A-Z0-9]+\.|\nCFIUS)/i);
       if(stm)data.dealStoppers=stm[1].trim().split('\n').filter(l=>l.trim()).map(l=>escapeHtml(l.replace(/^[-•*\d\.]\s*/,'').trim())).filter(Boolean);
@@ -2310,9 +2311,10 @@
       // tag-CRITICAL, etc.) must stay bound to the English code the parser extracted,
       // since that's what the stylesheet's selectors actually match.
       const riskWord = { CRITICAL:t.riskCritical||'CRITICAL', HIGH:t.riskHigh||'HIGH', MEDIUM:t.riskMedium||'MEDIUM', LOW:t.riskLow||'LOW' };
-      const rc=(data.rating||'HIGH').toUpperCase();
+      const rc=data.rating||'UNAVAILABLE';
+      const ratingText=data.rating?(t.riskRatingLabel||'Risk Rating')+': '+(riskWord[rc]||rc):(t.riskUnavailable||'Rating unavailable');
       const banner=document.createElement('div'); banner.className='result-banner';
-      banner.innerHTML='<div class="memo-meta">'+(t.memoLabel||'Legal Memorandum · Vislex Trade Risk Screener')+'</div><div class="risk-badge risk-'+rc+'">'+(t.riskRatingLabel||'Risk Rating')+': '+(riskWord[rc]||rc)+'</div><h3>'+(t.dealAnalysisTitle||'Deal Risk Analysis')+'</h3><p>'+stripMarkdown(data.dealSummary||'')+'</p>';
+      banner.innerHTML='<div class="memo-meta">'+(t.memoLabel||'Legal Memorandum · Vislex Trade Risk Screener')+'</div><div class="risk-badge risk-'+rc+'">'+ratingText+'</div><h3>'+(t.dealAnalysisTitle||'Deal Risk Analysis')+'</h3><p>'+stripMarkdown(data.dealSummary||'')+'</p>';
       containerEl.appendChild(banner);
       if(data.dealStoppers&&data.dealStoppers.length)containerEl.appendChild(makeSection(t.dealStoppersTitle||'Deal Stoppers',renderList(data.dealStoppers)));
       if(data.cfius)containerEl.appendChild(makeSection(t.cfiusAnalysisTitle||'CFIUS Analysis','<p style="font-size:14px;color:#b0c0d8;line-height:1.7">'+stripMarkdown(data.cfius)+'</p>'));
@@ -2397,7 +2399,7 @@
         } else if (curSection) {
           curSection.lines.push(line);
         } else {
-          if (!parsedSections.length) parsedSections.push({ title: 'SUMMARY', lines: [] });
+          if (!parsedSections.length) parsedSections.push({ title: 'PREAMBLE', lines: [] });
           parsedSections[0].lines.push(line);
         }
       });
@@ -2410,7 +2412,7 @@
       function isMeaningfulLine(line) {
         const t = (line || '').trim();
         if (t.length < 8) return false;
-        if (!/[A-Za-z]{3,}/.test(t)) return false;
+        if (!/[A-Za-z]{3,}|[\u4e00-\u9fff\u3400-\u4dbf\u0600-\u06ff]{3,}/.test(t)) return false;
         if (NARRATION_PATTERNS.some(p => p.test(t))) return false;
         return true;
       }
@@ -3700,7 +3702,7 @@
           dueDiligenceTitle:'Due Diligence Checklist',
           rwFlagsTitle:'R&W Flags',
           dealDisclaimer:'This is a research prototype, not legal advice. Verify all findings independently before any deal use.',
-          riskCritical:'CRITICAL', riskHigh:'HIGH', riskMedium:'MEDIUM', riskLow:'LOW',
+          riskCritical:'CRITICAL', riskHigh:'HIGH', riskMedium:'MEDIUM', riskLow:'LOW', riskUnavailable:'Rating unavailable',
           sourcesTitle:'Sources & References',
           exportMemoTitle:'Vislex — Trade Risk Memo',
           generatedLabel:'Generated',
@@ -3871,7 +3873,7 @@
           dueDiligenceTitle:'Lista de Diligencia Debida',
           rwFlagsTitle:'Señales de Declaraciones y Garantías',
           dealDisclaimer:'Este es un prototipo de investigación, no asesoramiento legal. Verifique todos los hallazgos de forma independiente antes de usar en cualquier transacción.',
-          riskCritical:'CRÍTICO', riskHigh:'ALTO', riskMedium:'MEDIO', riskLow:'BAJO',
+          riskCritical:'CRÍTICO', riskHigh:'ALTO', riskMedium:'MEDIO', riskLow:'BAJO', riskUnavailable:'Calificación no disponible',
           sourcesTitle:'Fuentes y Referencias',
           exportMemoTitle:'Vislex — Memorando de Riesgo Comercial',
           generatedLabel:'Generado',
@@ -4048,7 +4050,7 @@
           dueDiligenceTitle:'Liste de Diligence Raisonnable',
           rwFlagsTitle:'Signaux de Déclarations et Garanties',
           dealDisclaimer:'Ceci est un prototype de recherche, pas un conseil juridique. Vérifiez toutes les conclusions de manière indépendante avant toute utilisation dans une transaction.',
-          riskCritical:'CRITIQUE', riskHigh:'ÉLEVÉ', riskMedium:'MOYEN', riskLow:'FAIBLE',
+          riskCritical:'CRITIQUE', riskHigh:'ÉLEVÉ', riskMedium:'MOYEN', riskLow:'FAIBLE', riskUnavailable:'Évaluation non disponible',
           sourcesTitle:'Sources et Références',
           exportMemoTitle:'Vislex — Mémo sur les Risques Commerciaux',
           generatedLabel:'Généré',
@@ -4219,7 +4221,7 @@
           dueDiligenceTitle:'Due-Diligence-Checkliste',
           rwFlagsTitle:'Zusicherungs- und Gewährleistungshinweise',
           dealDisclaimer:'Dies ist ein Forschungsprototyp, keine Rechtsberatung. Überprüfen Sie alle Ergebnisse unabhängig, bevor Sie sie für einen Deal verwenden.',
-          riskCritical:'KRITISCH', riskHigh:'HOCH', riskMedium:'MITTEL', riskLow:'NIEDRIG',
+          riskCritical:'KRITISCH', riskHigh:'HOCH', riskMedium:'MITTEL', riskLow:'NIEDRIG', riskUnavailable:'Bewertung nicht verfügbar',
           sourcesTitle:'Quellen und Referenzen',
           exportMemoTitle:'Vislex — Handelsrisiko-Memo',
           generatedLabel:'Erstellt',
@@ -4389,7 +4391,7 @@
           dueDiligenceTitle:'尽职调查清单',
           rwFlagsTitle:'陈述与保证标志',
           dealDisclaimer:'这是一个研究原型，不构成法律建议。在用于任何交易之前，请独立核实所有发现。',
-          riskCritical:'严重', riskHigh:'高', riskMedium:'中', riskLow:'低',
+          riskCritical:'严重', riskHigh:'高', riskMedium:'中', riskLow:'低', riskUnavailable:'评级不可用',
           sourcesTitle:'来源与参考',
           exportMemoTitle:'Vislex — 贸易风险备忘录',
           generatedLabel:'生成时间',
@@ -4559,7 +4561,7 @@
           dueDiligenceTitle:'قائمة العناية الواجبة',
           rwFlagsTitle:'مؤشرات الإقرارات والضمانات',
           dealDisclaimer:'هذا نموذج بحثي أولي وليس استشارة قانونية. يرجى التحقق من جميع النتائج بشكل مستقل قبل استخدامها في أي صفقة.',
-          riskCritical:'حرج', riskHigh:'مرتفع', riskMedium:'متوسط', riskLow:'منخفض',
+          riskCritical:'حرج', riskHigh:'مرتفع', riskMedium:'متوسط', riskLow:'منخفض', riskUnavailable:'التصنيف غير متاح',
           sourcesTitle:'المصادر والمراجع',
           exportMemoTitle:'Vislex — مذكرة مخاطر تجارية',
           generatedLabel:'تاريخ الإنشاء',
