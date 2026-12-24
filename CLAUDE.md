@@ -21,7 +21,7 @@ AI legal-tech tool for CFIUS, sanctions/OFAC, export-control and tariff screenin
 - Keep patch scripts (`*_patch.py`) out of the repo.
 
 ## Features that must keep working (check after every change)
-1. Deal Screener (text and image upload)
+1. Deal Screener (text input only)
 2. Live Federal Search (database dropdown, web search, key findings, risk snapshot, next steps, official resource links)
 3. Document Analyzer (PDF, DOCX, image upload)
 4. Cicero AI assistant (chat panel; explains and drafts; must refuse to give "sign / don't sign" verdicts)
