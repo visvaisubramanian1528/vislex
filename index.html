@@ -25,6 +25,8 @@
       /* Type */
       --font-sans:'Inter',sans-serif;
       --font-size-xs:11px; --font-size-sm:12px; --font-size-md:13px; --font-size-base:14px; --font-size-lg:16px; --font-size-xl:20px;
+      /* Select arrow: an SVG file cannot read variables, so its color repeats --risk-gray */
+      --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%235c6575' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.25 6 8.25 10 4.25'/%3E%3C/svg%3E");
       /* Spacing unit: calc(var(--space)*4) is 16px */
       --space:4px;
       /* Shape and motion */
@@ -36,8 +38,10 @@
     /* ── RESET ── */
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%}
-    body{font-family:var(--font-sans);background:var(--bg);color:var(--text);overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh;padding-left:56px;transition:padding-left var(--duration) ease}
-    body.sidebar-hidden{padding-left:0}
+    body{font-family:var(--font-sans);background:var(--bg);color:var(--text);overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh;--rail:56px;padding-left:var(--rail);transition:padding-left var(--duration) ease-out}
+    /* The open menu pushes the page only where a full column still fits beside it; below that it lies on top */
+    @media(min-width:1200px){body.sidebar-open{--rail:248px}}
+    @media(max-width:768px){body{--rail:0px}}
 
     strong,b{font-weight:700}
 
@@ -47,37 +51,51 @@
     @keyframes leave{to{opacity:0}}
     @keyframes shimmer{to{transform:translateX(100%)}}
     @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    @keyframes pop{from{opacity:0;transform:scale(0.7)}}
+    @keyframes squash{40%{transform:scale(0.97,0.92)}}
+    @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
     @keyframes enter{from{opacity:0;transform:translateY(var(--enter-rise))}}
 
     .demo-cursor{display:inline-block;width:2px;height:13px;background:var(--accent);margin-left:1px;vertical-align:middle;animation:blink 1s step-end infinite}
 
     /* ── SIDEBAR ── */
-    .sidebar{position:fixed;left:0;top:0;bottom:0;width:56px;background:var(--surface);border-right:var(--border-width) solid var(--border);display:flex;flex-direction:column;align-items:center;padding:calc(var(--space)*3.5) 0;z-index:200;gap:var(--space);transition:transform var(--duration) ease}
-    body.sidebar-hidden .sidebar{transform:translateX(-56px)}
-    .sidebar-logo{font-family:var(--font-sans);font-weight:800;font-size:var(--font-size-base);color:var(--text-strong);letter-spacing:-0.5px;margin-bottom:calc(var(--space)*3);padding-bottom:calc(var(--space)*3);border-bottom:var(--border-width) solid var(--border);width:100%;text-align:center}
-    .sidebar-btn{position:relative;width:40px;height:40px;border-radius:var(--radius);background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:background var(--duration) ease,color var(--duration) ease;flex-shrink:0}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:56px;background:var(--surface);border-right:var(--border-width) solid var(--border);display:flex;flex-direction:column;padding:0 calc(var(--space)*2) calc(var(--space)*3.5);z-index:200;gap:var(--space);transition:width var(--duration) ease-out,transform var(--duration) ease-out,visibility var(--duration)}
+    body.sidebar-open .sidebar{width:248px}
+    .sidebar-top{height:60px;margin:0 calc(var(--space)*-2) calc(var(--space)*2);border-bottom:var(--border-width) solid var(--border);flex-shrink:0}
+    /* The rail stays on the left in Arabic too, so its icons keep to the left of their labels */
+    .sidebar-btn{position:relative;direction:ltr;width:100%;height:40px;padding:0 9px;gap:calc(var(--space)*3);border-radius:var(--radius);background:none;border:none;cursor:pointer;display:flex;align-items:center;font-family:var(--font-sans);font-size:var(--font-size-base);font-weight:600;color:var(--risk-gray);transition:background var(--duration) ease-out,color var(--duration) ease-out;flex-shrink:0}
     .sidebar-btn:hover{background:var(--accent-soft);color:var(--accent)}
-    .sidebar-btn:active{background:var(--accent-soft)}
-    .sidebar-btn.active{background:none;color:var(--accent)}
+    .sidebar-btn.active{color:var(--accent)}
     .sidebar-btn svg{width:20px;height:20px;flex-shrink:0}
-    .sidebar-btn::after{content:attr(data-tip);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);background:var(--text-strong);color:var(--on-accent);font-family:var(--font-sans);font-size:var(--font-size-sm);font-weight:600;white-space:nowrap;padding:calc(var(--space)*1.5) calc(var(--space)*3);border-radius:var(--radius);border:var(--border-width) solid var(--text-strong);pointer-events:none;opacity:0;transition:opacity var(--duration) ease;z-index:9999}
-    .sidebar-btn::before{content:'';position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:var(--text-strong);pointer-events:none;opacity:0;transition:opacity var(--duration) ease;z-index:9999}
-    .sidebar-btn:hover::after,.sidebar-btn:hover::before{opacity:1}
-    .sidebar-divider{width:32px;height:1px;background:var(--border);margin:calc(var(--space)*1.5) 0;flex-shrink:0}
+    .sidebar-label{flex:1;min-width:0;overflow:hidden;text-align:left;white-space:nowrap;opacity:0;transition:opacity var(--duration) ease-out}
+    body.sidebar-open .sidebar-label{opacity:1}
+    .sidebar-divider{height:1px;background:var(--border);margin:calc(var(--space)*1.5) calc(var(--space)*1);flex-shrink:0}
     .sidebar-spacer{flex:1}
 
-    /* Sidebar toggle */
-    .sidebar-toggle{position:fixed;left:44px;top:50%;transform:translateY(-50%);width:12px;height:40px;background:var(--surface);border:var(--border-width) solid var(--border);border-left:none;border-radius:0 var(--radius) var(--radius) 0;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:201;transition:background var(--duration) ease,border-color var(--duration) ease,left var(--duration) ease}
-    .sidebar-toggle:hover{background:var(--accent-soft);border-color:var(--border-strong)}
-    .sidebar-toggle svg{width:7px;height:7px;color:var(--text-muted);transition:transform var(--duration) ease,color var(--duration) ease;flex-shrink:0}
-    .sidebar-toggle:hover svg{color:var(--accent)}
-    body.sidebar-hidden .sidebar-toggle{left:0;border-left:var(--border-width) solid var(--border)}
-    body.sidebar-hidden .sidebar-toggle svg{transform:rotate(180deg)}
+    /* Open/close button, at the top of the rail */
+    .sidebar-toggle{position:fixed;left:8px;top:10px;width:40px;height:40px;background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius);color:var(--text-strong);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:201;transition:background var(--duration) ease-out,border-color var(--duration) ease-out,color var(--duration) ease-out}
+    .sidebar-toggle:hover,body.sidebar-open .sidebar-toggle{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+    .sidebar-toggle svg{width:20px;height:20px}
+    .sidebar-toggle svg path{transform-origin:14.5px 12px;transition:transform var(--duration) ease-out}
+    body.sidebar-open .sidebar-toggle svg path{transform:scaleX(-1)}
+
+    /* Tooltips */
+    :is(.sidebar-btn,.sidebar-toggle)::after{content:attr(data-tip);position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);background:var(--text-strong);color:var(--on-accent);font-family:var(--font-sans);font-size:var(--font-size-sm);font-weight:600;white-space:nowrap;padding:calc(var(--space)*1.5) calc(var(--space)*3);border-radius:var(--radius);pointer-events:none;opacity:0;transition:opacity var(--duration) ease-out;z-index:9999}
+    :is(.sidebar-btn,.sidebar-toggle)::before{content:'';position:absolute;left:calc(100% + 2px);top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:var(--text-strong);pointer-events:none;opacity:0;transition:opacity var(--duration) ease-out;z-index:9999}
+    :is(.sidebar-btn,.sidebar-toggle):is(:hover,:focus-visible)::after,:is(.sidebar-btn,.sidebar-toggle):is(:hover,:focus-visible)::before{opacity:1}
+    body.sidebar-open .sidebar-btn::after,body.sidebar-open .sidebar-btn::before{display:none}
+
+    .sidebar-scrim{position:fixed;inset:0;z-index:1001;background:var(--overlay);opacity:0;visibility:hidden;transition:opacity var(--duration) ease-out,visibility var(--duration)}
+    @media(max-width:1199px){
+      body.sidebar-open .sidebar-scrim{opacity:1;visibility:visible}
+      body.sidebar-open .sidebar{z-index:1002}
+      body.sidebar-open .sidebar-toggle{z-index:1003}
+    }
 
     /* History panel */
-    .history-panel{position:fixed;left:56px;top:0;bottom:0;width:280px;background:var(--surface);border-right:var(--border-width) solid var(--border);display:flex;flex-direction:column;z-index:199;transform:translateX(-100%);transition:transform var(--duration) ease}
-    .history-panel.open{transform:translateX(0)}
-    body.sidebar-hidden .history-panel{left:0}
+    .history-panel{position:fixed;left:var(--rail);top:0;bottom:0;width:280px;background:var(--surface);border-right:var(--border-width) solid var(--border);display:flex;flex-direction:column;z-index:199;transform:translateX(-100%);visibility:hidden;transition:transform var(--duration) ease-out,left var(--duration) ease-out,visibility var(--duration)}
+    .history-panel.open{transform:translateX(0);visibility:visible}
+    .history-close{display:none;background:none;border:none;color:var(--accent);font-size:var(--font-size-xl);line-height:1;padding:var(--space) calc(var(--space)*2);cursor:pointer}
     .history-panel-header{padding:calc(var(--space)*5) calc(var(--space)*5) calc(var(--space)*4);border-bottom:var(--border-width) solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
     .history-panel-title{font-family:var(--font-sans);font-size:var(--font-size-md);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
     .history-clear-btn{background:none;border:none;color:var(--risk-gray);font-family:var(--font-sans);font-size:var(--font-size-sm);cursor:pointer;padding:var(--space) calc(var(--space)*2);border-radius:var(--radius);transition:color var(--duration),background var(--duration)}
@@ -96,13 +114,15 @@
     .history-item-preview{font-family:var(--font-sans);font-size:var(--font-size-sm);color:var(--risk-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
     /* ── NAVBAR ── */
-    .navbar{background:var(--surface);border-bottom:var(--border-width) solid var(--border);position:fixed;top:0;left:56px;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--space)*10);height:60px;transition:left var(--duration) ease}
-    body.sidebar-hidden .navbar{left:0}
+    .navbar{background:var(--surface);border-bottom:var(--border-width) solid var(--border);position:fixed;top:0;left:var(--rail);right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--space)*10);height:60px;transition:left var(--duration) ease-out}
     .navbar .logo{font-family:var(--font-sans);font-size:var(--font-size-xl);font-weight:800;color:var(--text-strong);letter-spacing:-0.5px;cursor:pointer}
     .nav-links{display:flex;gap:var(--space);align-items:center}
     .nav-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--text);font-family:var(--font-sans);font-size:var(--font-size-base);font-weight:600;padding:calc(var(--space)*2) calc(var(--space)*3);cursor:pointer;transition:color var(--duration) ease-out,border-color var(--duration) ease-out}
     .nav-tab:hover{color:var(--text-strong)}
-    .nav-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+    .nav-tab.active{color:var(--accent)}
+    /* One underline that glides to the current item. It is 100px wide and scaled to fit */
+    .nav-indicator{position:absolute;left:0;top:0;width:100px;height:2px;background:var(--accent);transform-origin:0 0;opacity:0;pointer-events:none}
+    .nav-indicator.is-gliding{transition:transform calc(var(--duration)*1.25) ease-out,opacity var(--duration) ease-out}
 
     /* Tools dropdown */
     .nav-dropdown{position:relative;display:flex;align-items:center}
@@ -162,7 +182,20 @@
     [dir="rtl"] :is(.eyebrow,.policy-updated,.about-bio-label,.cfius-slider-title,.how-features-title,.how-demos-title,.how-demo-label,.cfius-status-label,.panel-header h2){letter-spacing:0}
     label{display:block;font-size:var(--font-size-md);font-weight:600;color:var(--text-strong);margin-bottom:calc(var(--space)*2);margin-top:calc(var(--space)*5)}
     textarea,select{width:100%;padding:calc(var(--space)*3) calc(var(--space)*3.5);font-size:var(--font-size-lg);font-family:var(--font-sans);font-weight:400;line-height:1.5;background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius);color:var(--text-strong);transition:border-color var(--duration) ease-out;resize:vertical}
-    textarea{height:130px}
+    textarea{height:130px;display:block}
+    select{appearance:none;-webkit-appearance:none;padding-inline-end:calc(var(--space)*11);background:var(--surface) var(--chevron) no-repeat right calc(var(--space)*4) center/12px;text-overflow:ellipsis;cursor:pointer}
+    select:hover{border-color:var(--risk-gray)}
+    [dir="rtl"] select{background-position:left calc(var(--space)*4) center}
+    /* Clear button: shown only while the field has text (the placeholder is hidden) */
+    .field{position:relative}
+    .field textarea{padding-inline-end:calc(var(--space)*11)}
+    .field-clear{position:absolute;top:calc(var(--space)*2);inset-inline-end:calc(var(--space)*2);width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius);color:var(--risk-gray);cursor:pointer;opacity:0;visibility:hidden;transform:scale(0.8);transition:opacity var(--duration) ease-out,transform var(--duration) ease-out,visibility var(--duration)}
+    .field-clear svg{width:14px;height:14px}
+    .field-clear:hover{background:var(--accent-soft);color:var(--accent)}
+    textarea:not(:placeholder-shown)+.field-clear{opacity:1;visibility:visible;transform:none}
+    .field.is-clearing textarea{color:transparent;transition:color 0.15s ease-out}
+    .cicero-input-row .field{flex:1 1 100%}
+    .cicero-input-row .field-clear{top:calc(var(--space)*1)}
     textarea::placeholder{font-weight:400;color:var(--text-muted)}
     textarea:focus,select:focus{border-color:var(--accent)}
     select option{background:var(--surface)}
@@ -196,6 +229,8 @@
     .run-slot{position:relative;margin-top:calc(var(--space)*5)}
     .run-slot .btn{margin-top:0;transition:transform calc(var(--duration)*1.2) ease-out,opacity var(--duration) ease-out,background var(--duration) ease-out,border-color var(--duration) ease-out}
     .run-progress{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--space)*2);font-size:var(--font-size-md);font-weight:600;line-height:1.2;color:var(--accent);opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--duration) ease-out,visibility 0s var(--duration)}
+    .run-label{position:relative;overflow:hidden}
+    .run-label::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--surface),transparent);opacity:0.65}
     .run-track{width:60%;height:6px;border-radius:var(--radius);background:var(--border-strong);overflow:hidden;transform:scale(1.6,6);transition:transform calc(var(--duration)*1.2) ease-out}
     .run-fill{display:block;height:100%;border-radius:var(--radius);background:var(--accent);transform:scaleX(0);transform-origin:left}
     [dir="rtl"] .run-fill{transform-origin:right}
@@ -287,6 +322,18 @@
     .output-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--space)*2.5);padding:calc(var(--space)*4) calc(var(--space)*7);border-top:var(--border-width) solid var(--border)}
     .action-btn{display:flex;align-items:center;gap:7px;background:var(--surface);border:var(--border-width) solid var(--border);color:var(--text-muted);font-family:var(--font-sans);font-size:var(--font-size-md);font-weight:600;padding:calc(var(--space)*2) calc(var(--space)*4);border-radius:var(--radius);cursor:pointer;transition:all var(--duration) ease}
     .action-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--text-strong)}
+    /* Both labels share one cell, so the button never changes size when they swap */
+    .swap{display:grid}
+    .swap>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity var(--duration) ease-out,transform var(--duration) ease-out,visibility var(--duration)}
+    .swap>:last-child,.is-done .swap>:first-child{opacity:0;visibility:hidden}
+    .swap>:last-child{transform:translateY(6px)}
+    .is-done .swap>:first-child{transform:translateY(-6px)}
+    .is-done .swap>:last-child{opacity:1;visibility:visible;transform:none}
+    .shake{animation:shake calc(var(--duration)*1.25) ease-out}
+    /* Arrow links lean the way they point */
+    .arrow-nudge{display:inline-block;transition:transform var(--duration) ease-out}
+    a:is(:hover,:focus-visible) .arrow-nudge{transform:translateX(3px)}
+    [dir="rtl"] a:is(:hover,:focus-visible) .arrow-nudge{transform:translateX(-3px)}
     .action-btn.copied{background:var(--risk-ok-bg);border-color:var(--risk-ok-border);color:var(--risk-ok)}
     .error-box{margin-top:calc(var(--space)*7);background:var(--risk-high-bg);border:var(--border-width) solid var(--risk-high-border);padding:calc(var(--space)*4) calc(var(--space)*5);border-radius:var(--radius-card);font-size:var(--font-size-base);color:var(--risk-high);display:none}
 
@@ -394,20 +441,25 @@
     @media(max-width:680px){.about-hero-card{padding:calc(var(--space)*6) calc(var(--space)*4.5)}}
 
     /* ── CICERO ── */
-    .cicero-intro-bubble{position:fixed;bottom:88px;right:28px;z-index:998;background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius-card);padding:calc(var(--space)*3.5) calc(var(--space)*4.5);max-width:240px;display:none;opacity:1;transition:opacity 0.4s ease}
+    .cicero-intro-bubble{position:fixed;bottom:100px;right:28px;z-index:998;background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius-card);padding:calc(var(--space)*3.5) calc(var(--space)*4.5);max-width:240px;display:none;opacity:1;transition:opacity 0.4s ease}
     .cicero-intro-text{font-family:var(--font-sans);font-size:var(--font-size-md);color:var(--text-strong);line-height:1.6}
     .cicero-intro-arrow{position:absolute;bottom:-8px;right:24px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid var(--border-strong)}
     .cicero-intro-dismiss{display:block;margin-top:calc(var(--space)*2.5);font-size:var(--font-size-xs);color:var(--accent);cursor:pointer;text-align:end}
     .cicero-intro-dismiss:hover{text-decoration:underline}
-    .cicero-btn{position:fixed;bottom:28px;right:28px;z-index:1000;width:48px;height:48px;border-radius:50%;background:var(--surface);border:var(--border-width) solid var(--accent);cursor:pointer;padding:0;overflow:hidden;transition:background var(--duration) ease-out;display:flex;align-items:center;justify-content:center}
-    .cicero-btn:hover{background:var(--accent-soft)}
-    .cicero-btn svg{width:48px;height:48px}
-    .cicero-panel{position:fixed;bottom:88px;right:28px;z-index:999;width:380px;height:min(560px,calc(100vh - 168px));background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius-card);display:none;flex-direction:column;overflow:hidden}
+    .cicero-btn{position:fixed;bottom:28px;right:28px;z-index:1000;width:56px;height:56px;font-family:var(--font-sans);font-size:26px;border:none;cursor:pointer;transition:background var(--duration) ease-out}
+    .cicero-btn,.cicero-avatar{display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;line-height:1}
+    .cicero-btn:hover{background:var(--text-strong)}
+    .cicero-btn:focus-visible{outline-offset:3px}
+    /* Out of the way while Settings is open on the same side */
+    body:has(.settings-panel.open) .cicero-btn{visibility:hidden}
+    .cicero-btn-label{position:absolute;right:calc(100% + 10px);top:50%;padding:calc(var(--space)*2) calc(var(--space)*3);background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius);font-size:var(--font-size-md);font-weight:600;line-height:1.4;color:var(--text-strong);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(6px,-50%);transition:opacity var(--duration) ease-out,transform var(--duration) ease-out}
+    .cicero-btn:focus-visible .cicero-btn-label{opacity:1;transform:translate(0,-50%)}
+    @media(hover:hover){.cicero-btn:hover .cicero-btn-label{opacity:1;transform:translate(0,-50%)}}
+    .cicero-panel{position:fixed;bottom:100px;right:28px;z-index:999;width:380px;height:min(560px,calc(100vh - 180px));background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius-card);display:none;flex-direction:column;overflow:hidden}
     .cicero-panel.open{display:flex}
     .cicero-header{padding:calc(var(--space)*3.5) calc(var(--space)*4);background:var(--surface);border-bottom:var(--border-width) solid var(--border);display:flex;align-items:center;justify-content:space-between}
     .cicero-header-left{display:flex;align-items:center;gap:calc(var(--space)*3)}
-    .cicero-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;overflow:hidden}
-    .cicero-avatar svg{width:30px;height:30px}
+    .cicero-avatar{width:36px;height:36px;font-size:var(--font-size-lg);flex-shrink:0}
     .cicero-name{font-size:var(--font-size-base);font-weight:600;color:var(--text-strong)}
     .cicero-sub{font-size:var(--font-size-sm);color:var(--text-muted)}
     .cicero-close{background:none;border:none;color:var(--text-muted);font-size:var(--font-size-xl);cursor:pointer;padding:var(--space);line-height:1;transition:color var(--duration)}
@@ -457,7 +509,7 @@
     #ciceroAttachmentIcon{display:none}
     .cicero-attachment-bar.active+.cicero-input-row{border-top:none}
     .cicero-input-row{padding:calc(var(--space)*3) calc(var(--space)*3.5);border-top:var(--border-width) solid var(--border);display:flex;flex-wrap:wrap;gap:calc(var(--space)*1.5) calc(var(--space)*2);align-items:center;justify-content:space-between}
-    .cicero-input{flex:1 1 100%;background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius);padding:calc(var(--space)*2.5) calc(var(--space)*3);font-size:var(--font-size-md);font-family:var(--font-sans);color:var(--text-strong);resize:none;transition:border-color var(--duration) ease-out;height:40px;overflow:hidden}
+    .cicero-input{background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius);padding:calc(var(--space)*2.5) calc(var(--space)*3);font-size:var(--font-size-md);font-family:var(--font-sans);color:var(--text-strong);resize:none;transition:border-color var(--duration) ease-out;height:40px;overflow:hidden}
     .cicero-input:focus{border-color:var(--accent)}
     .cicero-input::placeholder{color:var(--text-muted)}
     .cicero-send{background:var(--accent);border:var(--border-width) solid var(--accent);color:var(--on-accent);width:36px;height:32px;border-radius:var(--radius);cursor:pointer;font-size:var(--font-size-lg);display:flex;align-items:center;justify-content:center;transition:background var(--duration) ease-out;flex-shrink:0}
@@ -486,15 +538,21 @@
     ::-webkit-scrollbar-thumb{border-radius:999px;background:var(--border-strong);border:2px solid var(--bg)}
     ::-webkit-scrollbar-thumb:hover{background:var(--risk-gray)}
 
-    @media(max-width:768px){.sidebar{display:none}body{padding-left:0}.navbar{left:0!important}}
-
       /* ── MOBILE LAYOUT ── */
       @media (max-width: 768px) {
-        .sidebar { display: none !important; }
-        .sidebar-toggle { display: none !important; }
-        .history-panel { left: 0 !important; width: 100vw !important; }
-        body { padding-left: 0 !important; }
-        .navbar { left: 0 !important; padding: 0 calc(var(--space)*4); }
+        /* No rail on phones: the same menu slides in from the side of its button */
+        .sidebar { left: auto; inset-inline-start: 0; width: 256px !important; border: none; overflow-y: auto; transform: translateX(-100%); visibility: hidden; }
+        [dir="rtl"] .sidebar { transform: translateX(100%); }
+        body.sidebar-open .sidebar { transform: none; visibility: visible; }
+        .sidebar-toggle { left: auto; inset-inline-start: calc(var(--space)*4); top: 6px; width: 36px; height: 36px; z-index: 150; }
+        .sidebar-toggle::after, .sidebar-toggle::before { display: none; }
+        .sidebar-btn { direction: inherit; }
+        .sidebar-label { text-align: start; }
+        [dir="rtl"] .sidebar-toggle svg { transform: scaleX(-1); }
+        .navbar .logo { margin-inline-start: calc(var(--space)*12); }
+        .history-panel { width: 100vw; }
+        .history-close { display: block; }
+        .navbar { padding: 0 calc(var(--space)*4); }
         .navbar .logo { font-size: var(--font-size-lg); }
         .nav-tab { padding: calc(var(--space)*2) calc(var(--space)*2.5); font-size: var(--font-size-xs); white-space: nowrap; }
         .tools-dropdown-menu { left: auto !important; right: 0 !important; width: 240px !important; }
@@ -505,6 +563,9 @@
         .faq-q { font-size: var(--font-size-base); padding: calc(var(--space)*4.5) 0; }
         .cicero-panel { width: calc(100vw - 32px) !important; right: 16px !important; }
         .cicero-btn { right: 16px; bottom: 16px; }
+        .cicero-panel, .cicero-intro-bubble { bottom: 88px; }
+        /* On a phone the greeting would cover the tool's own button */
+        body:has(:is(#panel-screener,#panel-federal,#panel-docs).active) .cicero-intro-bubble { display: none !important; }
         .cicero-intro-bubble { right: 16px; max-width: calc(100vw - 80px); }
         .cfius-slider-header, .cfius-slider-body { padding: calc(var(--space)*5) calc(var(--space)*4.5); }
         .footer-bottom { flex-direction: column; gap: calc(var(--space)*1.5); text-align: center; padding: 0 calc(var(--space)*4); font-size: var(--font-size-xs); }
@@ -592,9 +653,11 @@
         display: flex;
         flex-direction: column;
         transform: translateX(100%);
-        transition: transform var(--duration) ease;
+        visibility: hidden;
+        transition: transform var(--duration) ease-out, visibility var(--duration);
       }
       .settings-panel.open {
+        visibility: visible;
         transform: translateX(0);
       }
       .settings-header {
@@ -658,12 +721,14 @@
         gap: calc(var(--space)*2);
       }
       .settings-opt {
+        position: relative;
         background: var(--surface);
         border: var(--border-width) solid var(--border);
         border-radius: var(--radius);
         padding: calc(var(--space)*3) calc(var(--space)*4);
+        padding-inline-end: calc(var(--space)*10);
         cursor: pointer;
-        text-align: left;
+        text-align: start;
         font-family: var(--font-sans);
         color: var(--text-muted);
         transition: all var(--duration) ease;
@@ -693,6 +758,14 @@
       }
       .settings-opt.active .opt-desc { color: var(--accent); }
 
+      /* The check draws itself when an option is chosen; its space is always reserved */
+      .opt-check { position: absolute; top: 50%; inset-inline-end: calc(var(--space)*3.5); width: 14px; height: 14px; margin-top: -7px; fill: none; stroke: var(--accent); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+      #langOptions .opt-check { inset-inline-end: calc(var(--space)*2.5); }
+      .opt-check path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+      .settings-opt.active .opt-check { opacity: 1; }
+      .settings-opt.active .opt-check path { stroke-dashoffset: 0; transition: stroke-dashoffset var(--duration) ease-out; }
+      .settings-opt.is-squashed { animation: squash var(--duration) ease-out; }
+
       /* Language options — horizontal wrap */
       #langOptions {
         flex-direction: row;
@@ -702,7 +775,8 @@
       #langOptions .settings-opt {
         flex-direction: row;
         align-items: center;
-        padding: 9px calc(var(--space)*3.5);
+        padding: 9px calc(var(--space)*3);
+        padding-inline-end: calc(var(--space)*8);
         font-size: var(--font-size-md);
         font-weight: 600;
         width: auto;
@@ -1059,7 +1133,6 @@
 
     /* ── STYLES FORMERLY SET INLINE OR IN JAVASCRIPT ── */
     .icon-accent{stroke:var(--accent)}
-    .cicero-line{stroke:var(--accent)}
     .cicero-pupil{fill:var(--accent)}
     .how-feature-chip.featured{grid-column:1/-1}
     p.panel-note{font-size:var(--font-size-md);margin-top:calc(var(--space)*2.5)}
@@ -1130,11 +1203,15 @@
     @media screen and (prefers-reduced-motion:no-preference){
       :is(
       .home-content>:not(.home-tools),.home-tool,
-      .tab-panel>:is(.panel-header,.tool-form,.error-box,.cfius-slider-wrap,.how-features-title,.how-demos-title,.how-demos-intro,.how-card),
-      .loader-wrap.active .skeleton,.how-feature-chip,.faq-item,.policy-page>*,.about-page>*,.about-photo-wrap,.about-bio,
+      #tabContainer .panel-header>*,.tab-panel>:is(.tool-form,.error-box,.cfius-slider-wrap,.how-features-title,.how-demos-title,.how-demos-intro,.how-card),
+      .loader-wrap.active .skeleton,.how-feature-chip,.faq-item,.policy-page>*,.about-page>:not(.panel-header),.about-photo-wrap,.about-bio,
       #tabContainer :is(.result-box,.result-box>*,.how-demo-output>*),
       .history-panel.open :is(.history-item,.history-empty),.settings-panel.open .settings-section,.cicero-panel.open
       ){animation:enter var(--enter-duration) cubic-bezier(0.22,1,0.36,1) backwards;animation-delay:calc((var(--from,0) + var(--i,0))*var(--enter-stagger))}
+      /* Ratings and numerals pop in just after their result starts to appear */
+      #tabContainer :is(.result-box,.how-demo-output) :is(.risk-badge,.tag,.fr-status-pill,.fr-risk-val,.fr-finding-num,.da-clause-num,.da-pill),
+      #tabContainer :is(.result-box,.how-demo-output) .result-list.is-numbered li::before{animation:pop var(--duration) ease-out calc(var(--enter-stagger)*3) backwards}
+      .run-slot.is-running .run-label::after{animation:shimmer 1.8s ease-in-out infinite}
       /* --i is the place in the row (capped so long pages stay quick), --from where a nested row starts */
       *{--i:0;--from:0}
       :nth-child(2){--i:1}
@@ -1161,9 +1238,14 @@
 </head>
 <body>
 
+  <!-- MENU BUTTON -->
+  <button class="sidebar-toggle" id="sidebarToggle" type="button" onclick="setSidebar(!sidebarOpen)" aria-expanded="false" aria-controls="sidebarRail" aria-label="Open menu" data-tip="Open menu" data-i18n-label="openMenu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="9" y1="4" x2="9" y2="20"></line><path d="M13 9l3 3-3 3"></path></svg>
+  </button>
+
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebarRail">
-    <div class="sidebar-logo">V</div>
+    <div class="sidebar-top"></div>
     <button class="sidebar-btn" data-tip="Deal Risk Screener" onclick="switchTab(&#39;screener&#39;,null);this.blur()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
     </button>
@@ -1197,16 +1279,14 @@
     </button>
   </div>
 
-  <!-- SIDEBAR TOGGLE -->
-  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar();this.blur()">
-    <svg viewBox="0 0 6 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="5,1 1,5 5,9"></polyline></svg>
-  </button>
+  <div class="sidebar-scrim" onclick="setSidebar(false)"></div>
 
   <!-- HISTORY PANEL -->
   <div class="history-panel" id="historyPanel">
     <div class="history-panel-header">
       <div class="history-panel-title">History</div>
       <button class="history-clear-btn" onclick="clearHistory()">Clear all</button>
+      <button class="history-close" type="button" onclick="closeHistoryPanel()" aria-label="Close" data-i18n-label="closeLabel">×</button>
     </div>
     <div class="history-list" id="historyList">
       <div class="history-empty" id="historyEmpty">No analyses yet.<br>Run a tool to see history here.</div>
@@ -1216,6 +1296,7 @@
   <!-- NAVBAR -->
   <nav class="navbar" id="app">
     <div class="logo" onclick="goToHero()">Vislex</div>
+    <span class="nav-indicator" aria-hidden="true"></span>
     <div class="nav-links">
       <div class="nav-dropdown">
         <button class="nav-tab tools-menu-btn" type="button" aria-expanded="false">Tools <span class="nav-caret">⌄</span></button>
@@ -1288,10 +1369,10 @@
         </div>
         <div class="tool-form">
         <label for="dealQuery">Describe the Deal</label>
-        <textarea id="dealQuery" placeholder="e.g. Acquisition of a Chinese aluminum extrusion manufacturer in Guangdong province, $400M in annual US sales, target has existing US government contracts."></textarea>
+        <div class="field"><textarea id="dealQuery" placeholder="e.g. Acquisition of a Chinese aluminum extrusion manufacturer in Guangdong province, $400M in annual US sales, target has existing US government contracts."></textarea><button type="button" class="field-clear" aria-label="Clear text" data-i18n-label="clearText"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div>
         <div class="run-slot">
           <button class="btn" id="dealBtn" onclick="analyzeDeal()">Analyze Deal</button>
-          <div class="run-progress" aria-hidden="true"><span class="run-track"><span class="run-fill"></span></span><span data-i18n="runLabel">Analyzing…</span></div>
+          <div class="run-progress" aria-hidden="true"><span class="run-track"><span class="run-fill"></span></span><span class="run-label" data-i18n="runLabel">Analyzing…</span></div>
         </div>
         </div>
         <div class="loader-wrap" id="dealLoader">
@@ -1346,10 +1427,10 @@
           <option value="BIS Export Controls">BIS Export Controls</option>
         </select>
         <label for="federalQuery">Search Term</label>
-        <textarea id="federalQuery" placeholder="e.g. Aluminum extrusion exporters from Guangdong province, China"></textarea>
+        <div class="field"><textarea id="federalQuery" placeholder="e.g. Aluminum extrusion exporters from Guangdong province, China"></textarea><button type="button" class="field-clear" aria-label="Clear text" data-i18n-label="clearText"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div>
         <div class="run-slot">
           <button class="btn" id="federalBtn" onclick="analyzeFederal()">Search</button>
-          <div class="run-progress" aria-hidden="true"><span class="run-track"><span class="run-fill"></span></span><span data-i18n="runLabel">Analyzing…</span></div>
+          <div class="run-progress" aria-hidden="true"><span class="run-track"><span class="run-fill"></span></span><span class="run-label" data-i18n="runLabel">Analyzing…</span></div>
         </div>
         </div>
         <div class="loader-wrap" id="federalLoader">
@@ -1384,10 +1465,10 @@
           <div class="upload-status" id="fileInfo">No file selected</div>
         </div>
         <label for="docContext">Additional Context (optional)</label>
-        <textarea id="docContext" placeholder="e.g. This is a supply agreement between a US buyer and a Chinese component manufacturer."></textarea>
+        <div class="field"><textarea id="docContext" placeholder="e.g. This is a supply agreement between a US buyer and a Chinese component manufacturer."></textarea><button type="button" class="field-clear" aria-label="Clear text" data-i18n-label="clearText"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div>
         <div class="run-slot">
           <button class="btn" id="docBtn" onclick="analyzeDoc()">Analyze Document</button>
-          <div class="run-progress" aria-hidden="true"><span class="run-track"><span class="run-fill"></span></span><span data-i18n="runLabel">Analyzing…</span></div>
+          <div class="run-progress" aria-hidden="true"><span class="run-track"><span class="run-fill"></span></span><span class="run-label" data-i18n="runLabel">Analyzing…</span></div>
         </div>
         </div>
         <div class="loader-wrap" id="docLoader">
@@ -1413,7 +1494,7 @@
         </div>
         <div class="how-features-title">Key Features</div>
         <div class="how-features-grid">
-          <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="icon-accent" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><div><strong>Cicero AI Assistant</strong><span>Click the Roman bust icon at bottom-right to ask questions about any analysis</span></div></div>
+          <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="icon-accent" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><div><strong>Cicero AI Assistant</strong><span>Click the round C button at bottom-right to ask questions about any analysis</span></div></div>
           <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="icon-accent" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><div><strong>Text Selection Toolbar</strong><span>Highlight any output text to Explain, Simplify, or Define Term instantly</span></div></div>
           <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="icon-accent" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><div><strong>Export &amp; Copy</strong><span>Download any analysis as a formatted PDF or copy to clipboard</span></div></div>
           <div class="how-feature-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" class="icon-accent" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><div><strong>Related Official Resources</strong><span>Each output links to relevant official regulatory portals for further verification — OFAC, CFIUS, BIS, USTR</span></div></div>
@@ -1505,9 +1586,7 @@
       <!-- QUESTIONS -->
       <div class="tab-panel" id="panel-questions">
         <div class="panel-header">
-          <div class="eyebrow questions-kicker">Product Clarity</div>
           <h2><span id="questionsTyped"></span><span class="questions-cursor">|</span></h2>
-          <p>Clear answers to what Vislex does, who it is for, and how it is different from ordinary legal or trade compliance tools.</p>
         </div>
         <div class="faq-list">
           <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span>What is Vislex?</span><span class="faq-arrow">↓</span></button><div class="faq-a">A cross-border legal risk assistant. It helps screen transactions, search federal trade-risk databases, and review contracts for diligence issues. In plain terms: before a cross-border deal closes, Vislex checks it against U.S. sanctions, national-security review, and tariff rules — and flags what a lawyer would want to look at first.</div></div>
@@ -1749,59 +1828,16 @@
   </div>
 
   <!-- CICERO BUTTON -->
-  <button class="cicero-btn" onclick="toggleCicero()" title="Ask Cicero">
-    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M30 28 Q28 18 36 12 Q44 6 54 8 Q64 10 68 18 Q72 26 68 34" class="cicero-line" stroke-width="3" stroke-linecap="round" fill="none"></path>
-      <path d="M30 22 Q33 17 37 20" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-      <path d="M37 14 Q41 10 45 13" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-      <path d="M47 10 Q51 7 55 10" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-      <path d="M57 11 Q62 9 65 14" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-      <path d="M30 28 Q28 34 30 42 Q32 50 36 56 Q40 62 44 65 Q48 67 50 66 Q54 64 56 60 Q60 54 64 46 Q68 38 68 30" class="cicero-line" stroke-width="3" stroke-linecap="round" fill="none"></path>
-      <path d="M40 66 Q38 72 37 78" class="cicero-line" stroke-width="2.8" stroke-linecap="round" fill="none"></path>
-      <path d="M56 64 Q58 70 59 78" class="cicero-line" stroke-width="2.8" stroke-linecap="round" fill="none"></path>
-      <path d="M26 88 Q30 80 37 78 Q44 76 50 76 Q56 76 63 78 Q70 80 74 88" class="cicero-line" stroke-width="3" stroke-linecap="round" fill="none"></path>
-      <path d="M26 88 Q50 92 74 88" class="cicero-line" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
-      <ellipse cx="41" cy="38" rx="3.5" ry="3" class="cicero-line" stroke-width="2" fill="none"></ellipse>
-      <circle cx="41" cy="38" r="1.2" class="cicero-pupil"></circle>
-      <ellipse cx="57" cy="38" rx="3.5" ry="3" class="cicero-line" stroke-width="2" fill="none"></ellipse>
-      <circle cx="57" cy="38" r="1.2" class="cicero-pupil"></circle>
-      <path d="M37 33 Q41 31 45 33" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-      <path d="M53 33 Q57 31 61 33" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-      <path d="M49 42 Q51 48 49 53 Q47 55 45 54" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-      <path d="M41 59 Q49 64 57 59" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-      <path d="M30 38 Q26 41 26 46 Q26 51 30 52" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-      <path d="M68 38 Q72 41 72 46 Q72 51 68 52" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-    </svg>
+  <button class="cicero-btn" type="button" onclick="toggleCicero()" aria-label="Ask Cicero" data-i18n-label="askCicero">
+    <span aria-hidden="true">C</span>
+    <span class="cicero-btn-label" aria-hidden="true" data-i18n="askCicero">Ask Cicero</span>
   </button>
 
   <!-- CICERO PANEL -->
   <div class="cicero-panel" id="ciceroPanel">
     <div class="cicero-header">
       <div class="cicero-header-left">
-        <div class="cicero-avatar">
-          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M30 28 Q28 18 36 12 Q44 6 54 8 Q64 10 68 18 Q72 26 68 34" class="cicero-line" stroke-width="3" stroke-linecap="round" fill="none"></path>
-            <path d="M30 22 Q33 17 37 20" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-            <path d="M37 14 Q41 10 45 13" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-            <path d="M47 10 Q51 7 55 10" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-            <path d="M57 11 Q62 9 65 14" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-            <path d="M30 28 Q28 34 30 42 Q32 50 36 56 Q40 62 44 65 Q48 67 50 66 Q54 64 56 60 Q60 54 64 46 Q68 38 68 30" class="cicero-line" stroke-width="3" stroke-linecap="round" fill="none"></path>
-            <path d="M40 66 Q38 72 37 78" class="cicero-line" stroke-width="2.8" stroke-linecap="round" fill="none"></path>
-            <path d="M56 64 Q58 70 59 78" class="cicero-line" stroke-width="2.8" stroke-linecap="round" fill="none"></path>
-            <path d="M26 88 Q30 80 37 78 Q44 76 50 76 Q56 76 63 78 Q70 80 74 88" class="cicero-line" stroke-width="3" stroke-linecap="round" fill="none"></path>
-            <path d="M26 88 Q50 92 74 88" class="cicero-line" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
-            <ellipse cx="41" cy="38" rx="3.5" ry="3" class="cicero-line" stroke-width="2" fill="none"></ellipse>
-            <circle cx="41" cy="38" r="1.2" class="cicero-pupil"></circle>
-            <ellipse cx="57" cy="38" rx="3.5" ry="3" class="cicero-line" stroke-width="2" fill="none"></ellipse>
-            <circle cx="57" cy="38" r="1.2" class="cicero-pupil"></circle>
-            <path d="M37 33 Q41 31 45 33" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-            <path d="M53 33 Q57 31 61 33" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-            <path d="M49 42 Q51 48 49 53 Q47 55 45 54" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-            <path d="M41 59 Q49 64 57 59" class="cicero-line" stroke-width="2" stroke-linecap="round" fill="none"></path>
-            <path d="M30 38 Q26 41 26 46 Q26 51 30 52" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-            <path d="M68 38 Q72 41 72 46 Q72 51 68 52" class="cicero-line" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
-          </svg>
-        </div>
+        <div class="cicero-avatar" aria-hidden="true">C</div>
         <div><div class="cicero-name">Cicero</div><div class="cicero-sub">Cicero · Legal Assistant</div></div>
       </div>
       <div class="cicero-header-actions">
@@ -1823,7 +1859,7 @@
     </div>
     <div class="cicero-input-row">
       <input type="file" id="ciceroFile" accept=".txt,.pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleCiceroFile(event)" style="display:none">
-      <textarea class="cicero-input" id="ciceroInput" placeholder="Ask Cicero anything..." onkeydown="handleCiceroKey(event)" rows="1"></textarea>
+      <div class="field"><textarea class="cicero-input" id="ciceroInput" placeholder="Ask Cicero anything..." onkeydown="handleCiceroKey(event)" rows="1"></textarea><button type="button" class="field-clear" aria-label="Clear text" data-i18n-label="clearText"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div>
       <button class="cicero-attach-btn" onclick="document.getElementById('ciceroFile').click()" title="Attach a file or image">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
       </button>
@@ -1841,7 +1877,7 @@
     let ciceroHistory = [], lastAnalysisContext = "", lastSourceDocumentText = "";
     let ciceroAttachedText = "", ciceroAttachedFileName = "", ciceroAttachedImageData = null, ciceroAttachedImageType = null;
     const CICERO_STORAGE_KEY = 'vislex_cicero_chat';
-    let historyPanelOpen = false, sidebarVisible = true, questionsTyped = false;
+    let historyPanelOpen = false, sidebarOpen = false, questionsTyped = false;
     const NO_MARKDOWN = "Do not use markdown formatting. No asterisks, bold markers, pound signs, backticks. Plain text only.";
     const OUTPUT_LANGUAGE_NAMES = { en:'English', es:'Spanish', fr:'French', de:'German', zh:'Simplified Chinese', ar:'Arabic' };
     // Tells the API to write its actual analysis in the selected language, while keeping
@@ -1918,7 +1954,7 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
       const panel = document.getElementById('panel-' + tab);
-      const btn = document.querySelector('[data-tab="' + tab + '"]');
+      const btn = document.querySelector('[data-tab="' + tab + '"]') || (tab === 'home' ? null : document.querySelector('.tools-menu-btn'));
       if (panel) panel.classList.add('active');
       if (btn) btn.classList.add('active');
       if (tab === 'questions') setTimeout(initQuestionsTyper, 300);
@@ -1990,13 +2026,37 @@
     }
 
     /* SIDEBAR */
-    function toggleSidebar() {
-      sidebarVisible = !sidebarVisible;
-      document.body.classList.toggle('sidebar-hidden', !sidebarVisible);
+    // Closed on every load on purpose: the open state is not saved
+    function setSidebar(open) {
+      sidebarOpen = open;
+      document.body.classList.toggle('sidebar-open', open);
       const toggle = document.getElementById('sidebarToggle');
-      toggle.style.left = sidebarVisible ? '44px' : '0';
-      if (!sidebarVisible) closeHistoryPanel();
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.dataset.i18nLabel = open ? 'closeMenu' : 'openMenu';
+      applyLabels();
     }
+    // Names for icon-only controls: screen readers, tooltips and the open menu all use the same words
+    function applyLabels() {
+      const t = getT();
+      document.querySelectorAll('[data-i18n-label]').forEach(el => {
+        const text = t[el.dataset.i18nLabel]; if (!text) return;
+        el.setAttribute('aria-label', text);
+        if (el.dataset.tip) el.dataset.tip = text;
+      });
+      document.querySelectorAll('.sidebar-btn').forEach(btn => {
+        const label = btn.querySelector('.sidebar-label') || btn.appendChild(Object.assign(document.createElement('span'), { className: 'sidebar-label' }));
+        label.textContent = btn.dataset.tip; btn.setAttribute('aria-label', btn.dataset.tip);
+      });
+      const cog = document.querySelector('.settings-cog-btn'); cog.setAttribute('aria-label', cog.dataset.tip);
+    }
+    document.getElementById('sidebarRail').addEventListener('click', e => {
+      if (e.target.closest('.sidebar-btn') && window.matchMedia('(max-width:1199px)').matches) setSidebar(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (historyPanelOpen) { closeHistoryPanel(); return; }
+      if (sidebarOpen) { setSidebar(false); document.getElementById('sidebarToggle').focus(); }
+    });
     function toggleHistoryPanel() {
       historyPanelOpen = !historyPanelOpen;
       document.getElementById('historyPanel').classList.toggle('open', historyPanelOpen);
@@ -2098,7 +2158,7 @@
     function endRun(tab, ok) {
       const btn = document.getElementById(RUN_BUTTONS[tab]), slot = btn.closest('.run-slot'), fill = slot.querySelector('.run-fill');
       const back = () => { slot.classList.remove('is-running'); btn.removeAttribute('aria-disabled'); delete toolRuns[tab]; };
-      if (!ok) { back(); showToast(getT().runError, 'error'); return; }
+      if (!ok) { back(); shake(slot); showToast(getT().runError, 'error'); return; }
       fill.style.transition = 'transform 0.2s ease-out'; fill.style.transform = 'scaleX(1)';
       announce(getT().runDone);
       setTimeout(back, 220);
@@ -2123,6 +2183,41 @@
       el.textContent = '';
       setTimeout(() => { el.textContent = msg; }, 60);
     }
+
+    function shake(target) {
+      const el = typeof target === 'string' ? document.getElementById(target) : target;
+      el.classList.remove('shake'); el.offsetWidth; el.classList.add('shake');
+      setTimeout(() => el.classList.remove('shake'), 300);
+    }
+
+    /* CLEAR BUTTON IN TEXT FIELDS */
+    document.querySelectorAll('.field-clear').forEach(btn => btn.addEventListener('click', () => {
+      const field = btn.parentElement, input = field.querySelector('textarea');
+      field.classList.add('is-clearing');
+      setTimeout(() => {
+        input.value = ''; field.classList.remove('is-clearing');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 150);
+      input.focus();
+    }));
+
+    /* NAV INDICATOR: glides when the page changes, follows silently when the layout changes */
+    (function navIndicator() {
+      const nav = document.querySelector('.navbar'), bar = nav.querySelector('.nav-indicator');
+      let shown = false;
+      const place = glide => {
+        const tab = nav.querySelector('.nav-tab.active');
+        bar.classList.toggle('is-gliding', glide && shown);
+        shown = !!tab;
+        bar.style.opacity = tab ? 1 : 0;
+        if (!tab) return;
+        const n = nav.getBoundingClientRect(), r = tab.getBoundingClientRect();
+        bar.style.transform = 'translate(' + (r.left - n.left) + 'px,' + (r.bottom - n.top - 2) + 'px) scaleX(' + r.width / 100 + ')';
+      };
+      new MutationObserver(() => place(true)).observe(nav.querySelector('.nav-links'), { attributes: true, attributeFilter: ['class'], subtree: true });
+      const follow = new ResizeObserver(() => place(false));
+      [nav, ...nav.querySelectorAll('.nav-tab')].forEach(el => follow.observe(el));
+    })();
 
     /* HOLD TO CONFIRM: press and hold for 1.2s. With reduced motion, or when a screen reader
        sends a plain click, it becomes "click again to confirm" instead. */
@@ -2244,9 +2339,21 @@
       const items=keys.map((k,i)=>{const s=SOURCES[k];if(!s)return'';return'<div class="citation-item"><span class="cite-num">['+(i+1)+']</span><div><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">'+s.label+'</a><div class="cite-desc">'+s.desc+'</div></div></div>';}).join('');
       return '<div class="citations-section"><div class="citations-title">'+(t.sourcesTitle||'Sources & References')+'</div><div class="citation-list">'+items+'</div></div>';
     }
+    const actionIcon = d => '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+    const COPY_ICON = '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', CHECK_ICON = '<polyline points="20 6 9 17 4 12"/>',
+      EXPORT_ICON = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>';
+    const swapLabel = (icon, label, done) => '<span class="swap"><span>' + actionIcon(icon) + label + '</span><span>' + actionIcon(CHECK_ICON) + done + '</span></span>';
     function buildActionsHTML(resultId) {
       const t = getT();
-      return '<div class="output-actions"><button class="action-btn" onclick="copyOutput(\''+resultId+'\',this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'+(t.copyBtn||'Copy')+'</button><button class="action-btn" onclick="exportPDF(\''+resultId+'\')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'+(t.exportBtn||'Export PDF')+'</button></div>';
+      return '<div class="output-actions"><button class="action-btn" onclick="copyOutput(\''+resultId+'\',this)">'+swapLabel(COPY_ICON,t.copyBtn||'Copy',t.copiedBtn||'Copied!')+'</button><button class="action-btn" onclick="exportPDF(\''+resultId+'\')">'+swapLabel(EXPORT_ICON,t.exportBtn||'Export PDF',t.exportedBtn)+'</button></div>';
+    }
+    // Shows the "done" label for 1.5 seconds. Results saved before this existed have plain buttons, so those are upgraded first
+    function flashDone(btn, icon, label, done) {
+      if (!btn) return;
+      if (!btn.querySelector('.swap')) { btn.innerHTML = swapLabel(icon, label, done); btn.offsetWidth; }
+      btn.classList.add('copied', 'is-done');
+      clearTimeout(btn._doneTimer);
+      btn._doneTimer = setTimeout(() => btn.classList.remove('copied', 'is-done'), 1500);
     }
     function copyOutput(resultId, btn) {
       const t = getT();
@@ -2258,7 +2365,7 @@
       // Leave the Copy / Export PDF buttons' own labels out of the copied text
       const resultEl=document.getElementById(resultId), actionsEl=resultEl.querySelector('.output-actions');
       const text=resultEl.innerText.replace(actionsEl?actionsEl.innerText:'','').replace(/\[\d+\]/g,'').replace(sourcesRegex,'').trim();
-      navigator.clipboard.writeText(text).then(()=>{showToast(t.toastCopied);btn.classList.add('copied');btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> '+(t.copiedBtn||'Copied!');setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> '+(t.copyBtn||'Copy');},2000);}).catch(()=>showToast(t.toastCopyFailed,'error'));
+      navigator.clipboard.writeText(text).then(()=>{showToast(t.toastCopied);flashDone(btn,COPY_ICON,t.copyBtn||'Copy',t.copiedBtn||'Copied!');}).catch(()=>showToast(t.toastCopyFailed,'error'));
     }
     function exportPDF(resultId) {
       const box = document.getElementById(resultId);
@@ -2266,6 +2373,7 @@
       const t = getT();
       if (!win) { showToast(t.toastPopup, 'error'); return; }
       showToast(t.toastExport);
+      flashDone(box.querySelector('[onclick^="exportPDF"]'), EXPORT_ICON, t.exportBtn || 'Export PDF', t.exportedBtn);
       // Reuse the SAME stylesheet the live app uses, so every class (.result-banner,
       // .risk-badge, .tag-*, .fr-*, .da-*, etc.) renders with its real colors and spacing
       // instead of falling back to unstyled defaults in a separate generic template.
@@ -2570,7 +2678,7 @@
           html += '<a href="' + s.url + '" target="_blank" rel="noopener noreferrer" class="fr-source-card">' +
             '<span class="fr-source-num">[' + (i+1) + ']</span>' +
             '<div class="fr-source-body">' +
-              '<div class="fr-source-name">' + s.label + ' ↗</div>' +
+              '<div class="fr-source-name">' + s.label + ' <span class="arrow-nudge" aria-hidden="true">↗</span></div>' +
               '<div class="fr-source-desc">' + s.desc + '</div>' +
             '</div>' +
           '</a>';
@@ -2808,7 +2916,7 @@
         return '<div class="fed-citation-item">' +
           '<span class="fed-cite-num">[' + (i+1) + ']</span>' +
           '<div class="fed-cite-body">' +
-            '<a href="' + s.url + '" target="_blank" rel="noopener noreferrer" class="fed-cite-link">' + s.label + ' ↗</a>' +
+            '<a href="' + s.url + '" target="_blank" rel="noopener noreferrer" class="fed-cite-link">' + s.label + ' <span class="arrow-nudge" aria-hidden="true">↗</span></a>' +
             '<div class="fed-cite-desc">' + s.desc + '</div>' +
           '</div>' +
         '</div>';
@@ -2831,7 +2939,7 @@
       const query=document.getElementById("dealQuery").value.trim();
       const resultBox=document.getElementById("dealResult"),errorBox=document.getElementById("dealError"),loader=document.getElementById("dealLoader");
       if(toolRuns.screener)return;
-      if(!query){showToast(getT().needDeal,"error");document.getElementById("dealQuery").focus();return;}
+      if(!query){showToast(getT().needDeal,"error");shake("dealQuery");document.getElementById("dealQuery").focus();return;}
       resultBox.style.display="none";errorBox.style.display="none";startRun("screener");
       showLoader(loader,['ds1','ds2','ds3','ds4']);
       const sp="You are a trade law associate preparing a due diligence memo. "+NO_MARKDOWN+"\n\nProduce a structured legal memo:\n1. DEAL SUMMARY: 2-3 sentences.\n2. OVERALL RISK RATING: CRITICAL, HIGH, MEDIUM, or LOW with justification.\n3. DEAL STOPPERS: Each on its own line starting with a dash.\n4. CFIUS ANALYSIS: Reference 31 CFR Part 800 where applicable.\n5. REGULATORY EXPOSURE GRID: OFAC, Section 301, AD/CVD, BIS.\n6. DUE DILIGENCE CHECKLIST: 4-6 items each starting with [HIGH], [MEDIUM], or [LOW].\n7. REPRESENTATIONS AND WARRANTIES FLAGS: 2-3 specific provisions.\n\nEnd with: This is a research prototype, not legal advice."+getOutputLanguageInstruction();
@@ -2845,7 +2953,7 @@
       const db=document.getElementById("federalDb").value,query=document.getElementById("federalQuery").value.trim();
       const resultBox=document.getElementById("federalResult"),errorBox=document.getElementById("federalError"),loader=document.getElementById("federalLoader");
       if(toolRuns.federal)return;
-      if(!query){showToast(getT().needSearch,"error");document.getElementById("federalQuery").focus();return;}
+      if(!query){showToast(getT().needSearch,"error");shake("federalQuery");document.getElementById("federalQuery").focus();return;}
       resultBox.style.display="none";errorBox.style.display="none";startRun("federal");
       showLoader(loader,['fs1','fs2','fs3']);
       const sp="You are a trade compliance research assistant with web search access. Search the "+db+" database for: "+query+"\n\nDo not narrate your search process. Do not say things like 'I will search', 'Let me search', or describe what you are about to do. Do not repeat the search query back as a heading or sentence. After you finish researching, output ONLY the final report below, starting directly with the Summary section — no preamble, no meta-commentary about your process.\n\n## "+db+" Search Results\n### Summary\nExactly 1 to 2 short sentences, under 280 characters total. State only the single most important fact and the overall risk level. Do not list recommendations or detailed findings here.\n### Key Findings\n3 to 5 short bullet points, each on its own line starting with a dash, each a single sentence.\n### Legal Considerations\n1 to 2 short sentences only.\n### Related Regulatory Areas\nBrief, only if directly relevant.\n### Recommendations\n3 to 5 short bullet points, each on its own line starting with a dash, each a single actionable sentence. Do not write this as a paragraph.\n\nEvery sentence must state an actual fact, finding, or recommendation — never a description of what you searched for or are doing. Be concise everywhere; do not pad sections with restated context. Cite official government sources. End with: This is a research prototype, not legal advice."+getOutputLanguageInstruction();
@@ -2869,8 +2977,8 @@
         else if(ext==='pdf'){fileInfo.innerText="Extracting text from PDF...";uploadedFileText=await extractPDF(file);const sizeNote=uploadedFileText.length>500000?" — large document, analysis may take longer":"";setUploadSuccess(file.name,uploadedFileText.length+" characters extracted"+sizeNote);}
         else if(ext==='docx'||ext==='doc'){fileInfo.innerText="Extracting text...";uploadedFileText=await extractDOCX(file);const sizeNote=uploadedFileText.length>500000?" — large document, analysis may take longer":"";setUploadSuccess(file.name,uploadedFileText.length+" characters extracted"+sizeNote);}
         else if(['jpg','jpeg','png'].includes(ext)){const result=await readAsBase64(file);uploadedImageData=result.data;uploadedImageType=result.type;setUploadSuccess(file.name,"Image ready for analysis");}
-        else{fileInfo.innerText="Unsupported file type.";}
-      }catch(err){fileInfo.innerText="Error reading file: "+err.message;}
+        else{fileInfo.innerText="Unsupported file type.";showToast(getT().fileError,"error");shake("uploadZone");}
+      }catch(err){fileInfo.innerText="Error reading file: "+err.message;showToast(getT().fileError,"error");shake("uploadZone");}
       zone.classList.remove('loading');
     }
       function setUploadSuccess(filename,detail){document.getElementById("uploadZone").classList.add('has-file');document.getElementById("fileInfo").innerHTML="<strong>"+escapeHtml(filename)+"</strong> — "+escapeHtml(detail);}
@@ -2889,7 +2997,7 @@
       const context=document.getElementById("docContext").value.trim();
       const resultBox=document.getElementById("docResult"),errorBox=document.getElementById("docError"),loader=document.getElementById("docLoader");
       if(toolRuns.docs)return;
-      if(!uploadedFileText&&!uploadedImageData){showToast(getT().needDoc,"error");return;}
+      if(!uploadedFileText&&!uploadedImageData){showToast(getT().needDoc,"error");shake("uploadZone");return;}
       resultBox.style.display="none";errorBox.style.display="none";startRun("docs");
       showLoader(loader,['dcs1','dcs2','dcs3']);
       const sp="You are a trade law associate reviewing a contract for trade risk issues. Write your response in plain prose with NO markdown symbols whatsoever. Use these exact section headings on their own lines followed by a colon: SUMMARY, TRADE RISK FLAGS, SUPPLY CHAIN EXPOSURE, MISSING PROVISIONS, RECOMMENDED NEXT STEPS. Under SUMMARY write 2 to 3 specific sentences about what this document is and its overall risk level. Under TRADE RISK FLAGS and SUPPLY CHAIN EXPOSURE, for each item write it as: the concern in one sentence, then on the next line write Quote: followed by the exact verbatim text from the document that supports it in quotation marks. Under MISSING PROVISIONS list each missing item as a plain sentence. Before listing an item as missing, search the entire document text for related terms such as remedy, reimburse, indemnify, credit, corrective action, liability, cost allocation, warranty, and insurance, since a relevant provision may exist in a different section than where you would expect it. Only list an item as missing if no related provision exists anywhere in the document. If a related provision exists but is narrower or less complete than ideal, describe that gap under TRADE RISK FLAGS instead of listing the item as fully missing. Under RECOMMENDED NEXT STEPS list 3 to 5 action items. No markdown. No asterisks. No pound signs. End with: This is a research prototype, not legal advice."+getOutputLanguageInstruction();
@@ -3054,7 +3162,7 @@
     function buildCiceroCitationChips(text) {
       const keys = getCitationKeys(text);
       if (!keys.length) return '';
-      const chips = keys.slice(0, 4).map(k => { const s = SOURCES[k]; if (!s) return ''; return '<a class="cicero-cite-chip" href="' + s.url + '" target="_blank" rel="noopener noreferrer">' + s.label + ' ↗</a>'; }).join('');
+      const chips = keys.slice(0, 4).map(k => { const s = SOURCES[k]; if (!s) return ''; return '<a class="cicero-cite-chip" href="' + s.url + '" target="_blank" rel="noopener noreferrer">' + s.label + ' <span class="arrow-nudge" aria-hidden="true">↗</span></a>'; }).join('');
       return chips ? '<div class="cicero-cite-row">' + chips + '</div>' : '';
     }
 
@@ -3629,8 +3737,6 @@
           howDesc:'Click "Run Live Demo" on any tool below — each one calls the real API and generates a genuine result. Allow 10–20 seconds for the analysis to complete.',
           keyFeatures:'Key Features', interactiveDemos:'Interactive Demos',
           runLiveDemo:'Run Live Demo ↗', tryLive:'Try It Live ↗',
-          // Questions
-          questionsDesc:'Clear answers to what Vislex does, who it is for, and how it is different from ordinary legal or trade compliance tools.',
           // About
           aboutTitle:'About Vislex',
           aboutDesc:'The story behind the tool, the gap it fills, and the person who built it.',
@@ -3660,7 +3766,7 @@
           refreshNote:'⟳ After changing language, refresh the page for a complete experience.',
         
           homeSubtitle:'A tool to help with global contracts, law and transactions.',
-          homeBtn:'See how it works', homeEyebrow:'Trade-risk screening for attorneys', homeHeadline:'CFIUS, sanctions, and tariff risk, in plain language.', homeIntro:'Describe a deal or upload a contract. Vislex checks it against federal sources and returns a memo you can verify.', homeStart:'Screen a deal', homeDealTitle:'Deal Screener', homeDealDesc:'Risk rating, deal stoppers, and a regulator-by-regulator grid.', homeFederalDesc:'Query OFAC, BIS, USTR and more with cited sources.', homeDocDesc:'Upload a contract and get key clauses, gaps, and risks.', homeFactLangs:'languages', homeFactAccounts:'No accounts', homeFactAccountsNote:'history stays in your browser', homeFactProto:'Research prototype', homeFactProtoNote:'not legal advice', eyebrowGuide:'Guide', eyebrowProject:'Project', runLabel:'Analyzing…', runDone:'Result ready.', runError:'Something went wrong. Please try again.', needDeal:'Describe a deal first.', needSearch:'Enter a search term first.', needDoc:'Upload a document or image first.', toastCopied:'Copied to clipboard.', toastCopyFailed:'Could not copy. Select the text and copy it instead.', toastExport:'PDF export started in a new tab.', toastPopup:'Your browser blocked the export tab. Allow pop-ups and try again.', holdStart:'Keep holding to clear saved data.', holdCancel:'Cancelled. Nothing was cleared.', confirmAgain:'Click again to confirm',
+          homeBtn:'See how it works', homeEyebrow:'Trade-risk screening for attorneys', homeHeadline:'CFIUS, sanctions, and tariff risk, in plain language.', homeIntro:'Describe a deal or upload a contract. Vislex checks it against federal sources and returns a memo you can verify.', homeStart:'Screen a deal', homeDealTitle:'Deal Screener', homeDealDesc:'Risk rating, deal stoppers, and a regulator-by-regulator grid.', homeFederalDesc:'Query OFAC, BIS, USTR and more with cited sources.', homeDocDesc:'Upload a contract and get key clauses, gaps, and risks.', homeFactLangs:'languages', homeFactAccounts:'No accounts', homeFactAccountsNote:'history stays in your browser', homeFactProto:'Research prototype', homeFactProtoNote:'not legal advice', eyebrowGuide:'Guide', eyebrowProject:'Project', runLabel:'Analyzing…', openMenu:'Open menu', closeMenu:'Close menu', closeLabel:'Close', askCicero:'Ask Cicero', clearText:'Clear text', exportedBtn:'Opened', fileError:'This file could not be read. Try a TXT, PDF, DOCX, JPG or PNG file.', runDone:'Result ready.', runError:'Something went wrong. Please try again.', needDeal:'Describe a deal first.', needSearch:'Enter a search term first.', needDoc:'Upload a document or image first.', toastCopied:'Copied to clipboard.', toastCopyFailed:'Could not copy. Select the text and copy it instead.', toastExport:'PDF export started in a new tab.', toastPopup:'Your browser blocked the export tab. Allow pop-ups and try again.', holdStart:'Keep holding to clear saved data.', holdCancel:'Cancelled. Nothing was cleared.', confirmAgain:'Click again to confirm',
           questionsTitle:'Questions.',
           copyBtn:'Copy',
           exportBtn:'Export PDF',
@@ -3690,7 +3796,7 @@
           dbAdcvd:'Commerce AD/CVD Orders',
           dbBis:'BIS Export Controls',
           chipCicero:'Cicero AI Assistant',
-          chipCiceroDesc:'Click the Roman bust icon at bottom-right to ask questions about any analysis',
+          chipCiceroDesc:'Click the round C button at bottom-right to ask questions about any analysis',
           chipSelection:'Text Selection Toolbar',
           chipSelectionDesc:'Highlight any output text to Explain, Simplify, or Define Term instantly',
           chipExport:'Export & Copy',
@@ -3805,7 +3911,6 @@
           bioParagraph2:'I built Vislex to combine my interest in economics, AI, and legal frameworks.',
           questionsHeroTitle:'Vislex is built to answer the legal risk questions that come before a cross-border deal closes.',
           questionsHeroDesc:'Instead of only classifying imports or summarizing documents, Vislex helps surface CFIUS, sanctions, tariff, government-contract, and diligence issues in a format attorneys can actually use.',
-          questionsKicker:'Product Clarity',
         },
         es: {
           tools:'Herramientas', about:'Acerca de', howItWorks:'Cómo Funciona', questions:'Preguntas',
@@ -3816,7 +3921,6 @@
           federalSearch:'Búsqueda Federal en Vivo', federalDesc:'Consulte una base de datos regulatoria específica de EE.UU.', federalDbLabel:'Seleccionar Base de Datos', federalLabel:'Término de Búsqueda', federalPlaceholder:'ej. Exportadores de extrusión de aluminio de China', search:'Buscar',
           docAnalyzer:'Analizador de Documentos', docDesc:'Suba un contrato y Vislex lo escaneará en busca de cláusulas de riesgo comercial.', docUploadLabel:'Subir Documento', docContextLabel:'Contexto Adicional (opcional)', docContextPlaceholder:'ej. Este es un acuerdo de suministro entre un comprador de EE.UU. y un fabricante chino.', analyzeDoc:'Analizar Documento', docUploadText:'Suelta tu archivo aquí o', docUploadBrowse:'busca', docNoFile:'Ningún archivo seleccionado',
           howTitle:'Cómo Funciona', howDesc:'Haga clic en "Demo en Vivo" — cada uno llama a la API real. Espere 10–20 segundos.', keyFeatures:'Características Clave', interactiveDemos:'Demostraciones Interactivas', runLiveDemo:'Demo en Vivo ↗', tryLive:'Probar en Vivo ↗',
-          questionsDesc:'Respuestas claras sobre qué hace Vislex y cómo es diferente.',
           aboutTitle:'Acerca de Vislex', aboutDesc:'La historia detrás de la herramienta.', builtBy:'Creado Por', disclaimer:'Este es un prototipo de investigación, no asesoramiento legal.',
           historyTitle:'Historial', clearAll:'Borrar todo', historyEmpty:'Sin análisis aún. Use una herramienta para ver el historial.',
           settingsTitle:'Configuración', resetDefaults:'Restablecer Valores', settingsSaved:'La configuración se guarda automáticamente.',
@@ -3832,7 +3936,7 @@
           refreshNote:'⟳ Después de cambiar el idioma, actualice la página para una experiencia completa.',
         
           homeSubtitle:'Una herramienta para contratos, leyes y transacciones globales.',
-          homeBtn:'Ver Cómo Funciona', homeEyebrow:'Análisis de riesgo comercial para abogados', homeHeadline:'Riesgos de CFIUS, sanciones y aranceles, en lenguaje claro.', homeIntro:'Describa una operación o suba un contrato. Vislex lo coteja con fuentes federales y le entrega un memorando que puede verificar.', homeStart:'Analizar una operación', homeDealTitle:'Detector de Riesgo Transaccional', homeDealDesc:'Calificación de riesgo, obstáculos del acuerdo y un cuadro por organismo regulador.', homeFederalDesc:'Consulte OFAC, BIS, USTR y más, con fuentes citadas.', homeDocDesc:'Suba un contrato y obtenga cláusulas clave, vacíos y riesgos.', homeFactLangs:'idiomas', homeFactAccounts:'Sin cuentas', homeFactAccountsNote:'el historial queda en su navegador', homeFactProto:'Prototipo de investigación', homeFactProtoNote:'no es asesoramiento legal', eyebrowGuide:'Guía', eyebrowProject:'Proyecto', runLabel:'Analizando…', runDone:'Resultado listo.', runError:'Algo salió mal. Inténtelo de nuevo.', needDeal:'Primero describa un acuerdo.', needSearch:'Primero introduzca un término de búsqueda.', needDoc:'Primero suba un documento o una imagen.', toastCopied:'Copiado al portapapeles.', toastCopyFailed:'No se pudo copiar. Seleccione el texto y cópielo.', toastExport:'La exportación a PDF se inició en una pestaña nueva.', toastPopup:'El navegador bloqueó la pestaña de exportación. Permita las ventanas emergentes e inténtelo de nuevo.', holdStart:'Siga presionando para borrar los datos guardados.', holdCancel:'Cancelado. No se borró nada.', confirmAgain:'Haga clic de nuevo para confirmar',
+          homeBtn:'Ver Cómo Funciona', homeEyebrow:'Análisis de riesgo comercial para abogados', homeHeadline:'Riesgos de CFIUS, sanciones y aranceles, en lenguaje claro.', homeIntro:'Describa una operación o suba un contrato. Vislex lo coteja con fuentes federales y le entrega un memorando que puede verificar.', homeStart:'Analizar una operación', homeDealTitle:'Detector de Riesgo Transaccional', homeDealDesc:'Calificación de riesgo, obstáculos del acuerdo y un cuadro por organismo regulador.', homeFederalDesc:'Consulte OFAC, BIS, USTR y más, con fuentes citadas.', homeDocDesc:'Suba un contrato y obtenga cláusulas clave, vacíos y riesgos.', homeFactLangs:'idiomas', homeFactAccounts:'Sin cuentas', homeFactAccountsNote:'el historial queda en su navegador', homeFactProto:'Prototipo de investigación', homeFactProtoNote:'no es asesoramiento legal', eyebrowGuide:'Guía', eyebrowProject:'Proyecto', runLabel:'Analizando…', openMenu:'Abrir menú', closeMenu:'Cerrar menú', closeLabel:'Cerrar', askCicero:'Preguntar a Cicero', clearText:'Borrar texto', exportedBtn:'Abierto', fileError:'No se pudo leer el archivo. Pruebe con un archivo TXT, PDF, DOCX, JPG o PNG.', runDone:'Resultado listo.', runError:'Algo salió mal. Inténtelo de nuevo.', needDeal:'Primero describa un acuerdo.', needSearch:'Primero introduzca un término de búsqueda.', needDoc:'Primero suba un documento o una imagen.', toastCopied:'Copiado al portapapeles.', toastCopyFailed:'No se pudo copiar. Seleccione el texto y cópielo.', toastExport:'La exportación a PDF se inició en una pestaña nueva.', toastPopup:'El navegador bloqueó la pestaña de exportación. Permita las ventanas emergentes e inténtelo de nuevo.', holdStart:'Siga presionando para borrar los datos guardados.', holdCancel:'Cancelado. No se borró nada.', confirmAgain:'Haga clic de nuevo para confirmar',
           questionsTitle:'Preguntas.',
           copyBtn:'Copiar',
           exportBtn:'Exportar PDF',
@@ -3861,7 +3965,7 @@
           dbAdcvd:'Órdenes AD/CVD del Comercio',
           dbBis:'Controles de Exportación BIS',
           chipCicero:'Asistente IA Cicero',
-          chipCiceroDesc:'Haga clic en el ícono del busto romano para hacer preguntas sobre cualquier análisis',
+          chipCiceroDesc:'Haga clic en el botón redondo C, abajo a la derecha, para hacer preguntas sobre cualquier análisis',
           chipSelection:'Barra de Selección de Texto',
           chipSelectionDesc:'Resalte cualquier texto para Explicar, Simplificar o Definir un Término al instante',
           chipExport:'Exportar y Copiar',
@@ -3976,7 +4080,6 @@
           bioParagraph2:'Construí Vislex para combinar mi interés en economía, IA y marcos legales.',
           questionsHeroTitle:'Vislex está diseñado para responder las preguntas de riesgo legal antes de que cierre un acuerdo transfronterizo.',
           questionsHeroDesc:'En lugar de solo clasificar importaciones, Vislex ayuda a identificar problemas de CFIUS, sanciones, aranceles y diligencia en un formato que los abogados pueden usar.',
-          questionsKicker:'Claridad del Producto',
         },
         fr: {
           tools:"Outils", about:"À Propos", howItWorks:"Comment Ça Marche", questions:"Questions",
@@ -3993,7 +4096,6 @@
           analyzeDoc:"Analyser le Document", docUploadText:"Déposez votre fichier ici ou", docUploadBrowse:"parcourir", docNoFile:"Aucun fichier sélectionné",
           howTitle:"Comment Ça Marche", howDesc:"Cliquez sur Démo en Direct — attendez 10–20 secondes.",
           keyFeatures:"Fonctionnalités Clés", interactiveDemos:"Démos Interactives", runLiveDemo:"Démo en Direct ↗", tryLive:"Essayer en Direct ↗",
-          questionsDesc:"Réponses claires sur ce que fait Vislex et en quoi il est différent.",
           aboutTitle:"À Propos de Vislex", aboutDesc:"L'histoire derrière l'outil.", builtBy:"Créé Par",
           disclaimer:"Ceci est un prototype de recherche, pas un conseil juridique.",
           historyTitle:"Historique", clearAll:"Tout effacer", historyEmpty:"Pas encore d'analyses. Utilisez un outil pour voir l'historique.",
@@ -4009,7 +4111,7 @@
           ciceroPlaceholder:"Posez une question à Cicero...", ciceroSub:"Cicero · Assistant Juridique",
         
           homeSubtitle:'Un outil pour les contrats mondiaux, le droit et les transactions.',
-          homeBtn:'Voir Comment Ça Marche', homeEyebrow:'Analyse des risques commerciaux pour avocats', homeHeadline:'CFIUS, sanctions et droits de douane : les risques en langage clair.', homeIntro:'Décrivez une transaction ou importez un contrat. Vislex le compare aux sources fédérales et vous remet un mémo que vous pouvez vérifier.', homeStart:'Analyser une transaction', homeDealTitle:'Analyseur de Risques Transactionnels', homeDealDesc:'Niveau de risque, points bloquants et grille par autorité de régulation.', homeFederalDesc:'Interrogez OFAC, BIS, USTR et d’autres, avec sources citées.', homeDocDesc:'Importez un contrat et obtenez clauses clés, lacunes et risques.', homeFactLangs:'langues', homeFactAccounts:'Aucun compte', homeFactAccountsNote:'l’historique reste dans votre navigateur', homeFactProto:'Prototype de recherche', homeFactProtoNote:'pas un conseil juridique', eyebrowGuide:'Guide', eyebrowProject:'Projet', runLabel:'Analyse en cours…', runDone:'Résultat prêt.', runError:'Une erreur est survenue. Veuillez réessayer.', needDeal:'Décrivez d’abord une transaction.', needSearch:'Saisissez d’abord un terme de recherche.', needDoc:'Importez d’abord un document ou une image.', toastCopied:'Copié dans le presse-papiers.', toastCopyFailed:'Copie impossible. Sélectionnez le texte et copiez-le.', toastExport:'Export PDF lancé dans un nouvel onglet.', toastPopup:'Votre navigateur a bloqué l’onglet d’export. Autorisez les fenêtres pop-up et réessayez.', holdStart:'Continuez à appuyer pour effacer les données enregistrées.', holdCancel:'Annulé. Rien n’a été effacé.', confirmAgain:'Cliquez à nouveau pour confirmer',
+          homeBtn:'Voir Comment Ça Marche', homeEyebrow:'Analyse des risques commerciaux pour avocats', homeHeadline:'CFIUS, sanctions et droits de douane : les risques en langage clair.', homeIntro:'Décrivez une transaction ou importez un contrat. Vislex le compare aux sources fédérales et vous remet un mémo que vous pouvez vérifier.', homeStart:'Analyser une transaction', homeDealTitle:'Analyseur de Risques Transactionnels', homeDealDesc:'Niveau de risque, points bloquants et grille par autorité de régulation.', homeFederalDesc:'Interrogez OFAC, BIS, USTR et d’autres, avec sources citées.', homeDocDesc:'Importez un contrat et obtenez clauses clés, lacunes et risques.', homeFactLangs:'langues', homeFactAccounts:'Aucun compte', homeFactAccountsNote:'l’historique reste dans votre navigateur', homeFactProto:'Prototype de recherche', homeFactProtoNote:'pas un conseil juridique', eyebrowGuide:'Guide', eyebrowProject:'Projet', runLabel:'Analyse en cours…', openMenu:'Ouvrir le menu', closeMenu:'Fermer le menu', closeLabel:'Fermer', askCicero:'Demander à Cicero', clearText:'Effacer le texte', exportedBtn:'Ouvert', fileError:'Impossible de lire ce fichier. Essayez un fichier TXT, PDF, DOCX, JPG ou PNG.', runDone:'Résultat prêt.', runError:'Une erreur est survenue. Veuillez réessayer.', needDeal:'Décrivez d’abord une transaction.', needSearch:'Saisissez d’abord un terme de recherche.', needDoc:'Importez d’abord un document ou une image.', toastCopied:'Copié dans le presse-papiers.', toastCopyFailed:'Copie impossible. Sélectionnez le texte et copiez-le.', toastExport:'Export PDF lancé dans un nouvel onglet.', toastPopup:'Votre navigateur a bloqué l’onglet d’export. Autorisez les fenêtres pop-up et réessayez.', holdStart:'Continuez à appuyer pour effacer les données enregistrées.', holdCancel:'Annulé. Rien n’a été effacé.', confirmAgain:'Cliquez à nouveau pour confirmer',
           questionsTitle:'Questions.',
           copyBtn:'Copier',
           exportBtn:'Exporter PDF',
@@ -4038,7 +4140,7 @@
           dbAdcvd:'Ordonnances AD/CVD du Commerce',
           dbBis:'Contrôles des Exportations BIS',
           chipCicero:'Assistant IA Cicero',
-          chipCiceroDesc:'Cliquez sur l\'icône du buste romain pour poser des questions sur toute analyse',
+          chipCiceroDesc:'Cliquez sur le bouton rond C, en bas à droite, pour poser des questions sur toute analyse',
           chipSelection:'Barre de Sélection de Texte',
           chipSelectionDesc:'Sélectionnez du texte pour Expliquer, Simplifier ou Définir un terme instantanément',
           chipExport:'Exporter et Copier',
@@ -4153,7 +4255,6 @@
           bioParagraph2:'J\'ai construit Vislex pour combiner mon intérêt pour l\'économie, l\'IA et les cadres juridiques.',
           questionsHeroTitle:'Vislex est conçu pour répondre aux questions de risque juridique avant qu\'un accord transfrontalier ne se conclue.',
           questionsHeroDesc:'Au lieu de simplement classer les importations, Vislex aide à identifier les problèmes de CFIUS, sanctions, tarifs et diligence dans un format utilisable par les avocats.',
-          questionsKicker:'Clarté du Produit',
           refreshNote:'⟳ Après avoir changé la langue, actualisez la page pour une expérience complète.',
         },
         de: {
@@ -4164,7 +4265,6 @@
           federalSearch:'Bundessuche in Echtzeit', federalDesc:'Befragen Sie eine spezifische US-Regulierungsdatenbank.', federalDbLabel:'Datenbank Auswählen', federalLabel:'Suchbegriff', federalPlaceholder:'z.B. Aluminium-Exporteure aus Guangdong, China', search:'Suchen',
           docAnalyzer:'Dokumentenanalyse', docDesc:'Laden Sie einen Vertrag hoch und Vislex prüft ihn auf Handelsrisiken.', docUploadLabel:'Dokument Hochladen', docContextLabel:'Zusätzlicher Kontext (optional)', docContextPlaceholder:'z.B. Dies ist ein Liefervertrag zwischen einem US-Käufer und einem chinesischen Hersteller.', analyzeDoc:'Dokument Analysieren', docUploadText:'Datei hier ablegen oder', docUploadBrowse:'durchsuchen', docNoFile:'Keine Datei ausgewählt',
           howTitle:'Wie es Funktioniert', howDesc:'Klicken Sie auf "Live Demo" — jedes Tool ruft die echte API auf. Warten Sie 10–20 Sekunden.', keyFeatures:'Hauptfunktionen', interactiveDemos:'Interaktive Demos', runLiveDemo:'Live Demo ↗', tryLive:'Live Testen ↗',
-          questionsDesc:'Klare Antworten darauf, was Vislex tut und wie es sich unterscheidet.',
           aboutTitle:'Über Vislex', aboutDesc:'Die Geschichte hinter dem Tool.', builtBy:'Erstellt Von', disclaimer:'Dies ist ein Forschungsprototyp, keine Rechtsberatung.',
           historyTitle:'Verlauf', clearAll:'Alles löschen', historyEmpty:'Noch keine Analysen. Verwenden Sie ein Tool, um den Verlauf zu sehen.',
           settingsTitle:'Einstellungen', resetDefaults:'Zurücksetzen', settingsSaved:'Einstellungen werden automatisch gespeichert.',
@@ -4180,7 +4280,7 @@
           refreshNote:'⟳ Aktualisieren Sie nach dem Sprachwechsel die Seite für ein vollständiges Erlebnis.',
         
           homeSubtitle:'Ein Werkzeug für globale Verträge, Recht und Transaktionen.',
-          homeBtn:'Wie es Funktioniert', homeEyebrow:'Handelsrisikoprüfung für Anwälte', homeHeadline:'CFIUS-, Sanktions- und Zollrisiken, verständlich erklärt.', homeIntro:'Beschreiben Sie einen Deal oder laden Sie einen Vertrag hoch. Vislex gleicht ihn mit US-Bundesquellen ab und liefert ein Memo, das Sie überprüfen können.', homeStart:'Deal prüfen', homeDealTitle:'Deal-Risikoprüfer', homeDealDesc:'Risikobewertung, Deal-Stopper und eine Übersicht nach Behörden.', homeFederalDesc:'OFAC, BIS, USTR und mehr abfragen, mit Quellenangaben.', homeDocDesc:'Vertrag hochladen und wichtige Klauseln, Lücken und Risiken erhalten.', homeFactLangs:'Sprachen', homeFactAccounts:'Keine Konten', homeFactAccountsNote:'Verlauf bleibt in Ihrem Browser', homeFactProto:'Forschungsprototyp', homeFactProtoNote:'keine Rechtsberatung', eyebrowGuide:'Anleitung', eyebrowProject:'Projekt', runLabel:'Wird analysiert…', runDone:'Ergebnis ist bereit.', runError:'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.', needDeal:'Beschreiben Sie zuerst einen Deal.', needSearch:'Geben Sie zuerst einen Suchbegriff ein.', needDoc:'Laden Sie zuerst ein Dokument oder Bild hoch.', toastCopied:'In die Zwischenablage kopiert.', toastCopyFailed:'Kopieren nicht möglich. Markieren Sie den Text und kopieren Sie ihn.', toastExport:'PDF-Export in neuem Tab gestartet.', toastPopup:'Ihr Browser hat den Export-Tab blockiert. Erlauben Sie Pop-ups und versuchen Sie es erneut.', holdStart:'Weiter gedrückt halten, um gespeicherte Daten zu löschen.', holdCancel:'Abgebrochen. Es wurde nichts gelöscht.', confirmAgain:'Zum Bestätigen erneut klicken',
+          homeBtn:'Wie es Funktioniert', homeEyebrow:'Handelsrisikoprüfung für Anwälte', homeHeadline:'CFIUS-, Sanktions- und Zollrisiken, verständlich erklärt.', homeIntro:'Beschreiben Sie einen Deal oder laden Sie einen Vertrag hoch. Vislex gleicht ihn mit US-Bundesquellen ab und liefert ein Memo, das Sie überprüfen können.', homeStart:'Deal prüfen', homeDealTitle:'Deal-Risikoprüfer', homeDealDesc:'Risikobewertung, Deal-Stopper und eine Übersicht nach Behörden.', homeFederalDesc:'OFAC, BIS, USTR und mehr abfragen, mit Quellenangaben.', homeDocDesc:'Vertrag hochladen und wichtige Klauseln, Lücken und Risiken erhalten.', homeFactLangs:'Sprachen', homeFactAccounts:'Keine Konten', homeFactAccountsNote:'Verlauf bleibt in Ihrem Browser', homeFactProto:'Forschungsprototyp', homeFactProtoNote:'keine Rechtsberatung', eyebrowGuide:'Anleitung', eyebrowProject:'Projekt', runLabel:'Wird analysiert…', openMenu:'Menü öffnen', closeMenu:'Menü schließen', closeLabel:'Schließen', askCicero:'Cicero fragen', clearText:'Text löschen', exportedBtn:'Geöffnet', fileError:'Diese Datei konnte nicht gelesen werden. Versuchen Sie eine TXT-, PDF-, DOCX-, JPG- oder PNG-Datei.', runDone:'Ergebnis ist bereit.', runError:'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.', needDeal:'Beschreiben Sie zuerst einen Deal.', needSearch:'Geben Sie zuerst einen Suchbegriff ein.', needDoc:'Laden Sie zuerst ein Dokument oder Bild hoch.', toastCopied:'In die Zwischenablage kopiert.', toastCopyFailed:'Kopieren nicht möglich. Markieren Sie den Text und kopieren Sie ihn.', toastExport:'PDF-Export in neuem Tab gestartet.', toastPopup:'Ihr Browser hat den Export-Tab blockiert. Erlauben Sie Pop-ups und versuchen Sie es erneut.', holdStart:'Weiter gedrückt halten, um gespeicherte Daten zu löschen.', holdCancel:'Abgebrochen. Es wurde nichts gelöscht.', confirmAgain:'Zum Bestätigen erneut klicken',
           questionsTitle:'Fragen.',
           copyBtn:'Kopieren',
           exportBtn:'PDF Exportieren',
@@ -4209,7 +4309,7 @@
           dbAdcvd:'Commerce AD/CVD-Aufträge',
           dbBis:'BIS-Exportkontrollen',
           chipCicero:'Cicero KI-Assistent',
-          chipCiceroDesc:'Klicken Sie auf das Büstensymbol rechts unten, um Fragen zu Analysen zu stellen',
+          chipCiceroDesc:'Klicken Sie unten rechts auf die runde C-Schaltfläche, um Fragen zu Analysen zu stellen',
           chipSelection:'Textauswahl-Werkzeugleiste',
           chipSelectionDesc:'Markieren Sie Text um Erklären, Vereinfachen oder Definieren sofort zu nutzen',
           chipExport:'Exportieren und Kopieren',
@@ -4324,7 +4424,6 @@
           bioParagraph2:'Ich baute Vislex, um mein Interesse an Wirtschaft, KI und rechtlichen Rahmenbedingungen zu verbinden.',
           questionsHeroTitle:'Vislex ist gebaut, um die Rechtsrisikofragen zu beantworten, bevor ein grenzüberschreitender Deal abgeschlossen wird.',
           questionsHeroDesc:'Statt nur Importe zu klassifizieren, hilft Vislex dabei, CFIUS-, Sanktions-, Zoll- und Sorgfaltsprobleme in einem Format aufzudecken, das Anwälte tatsächlich nutzen können.',
-          questionsKicker:'Produktklarheit',
         },
         zh: {
           tools:'工具', about:'关于', howItWorks:'使用方法', questions:'常见问题',
@@ -4334,7 +4433,6 @@
           federalSearch:'联邦数据库实时搜索', federalDesc:'选择特定的美国监管数据库并输入查询词。', federalDbLabel:'选择数据库', federalLabel:'搜索词', federalPlaceholder:'例如：广东省铝挤压出口商', search:'搜索',
           docAnalyzer:'文件分析器', docDesc:'上传合同，Vislex将扫描贸易风险条款、供应链风险和遗漏条款。', docUploadLabel:'上传文件', docContextLabel:'附加背景（可选）', docContextPlaceholder:'例如：这是一份美国买家与中国组件制造商之间的供应协议。', analyzeDoc:'分析文件', docUploadText:'将文件拖放到此处或', docUploadBrowse:'浏览', docNoFile:'未选择文件',
           howTitle:'使用方法', howDesc:'点击"实时演示"——每个工具都调用真实API，请等待10-20秒。', keyFeatures:'主要功能', interactiveDemos:'互动演示', runLiveDemo:'实时演示 ↗', tryLive:'立即试用 ↗',
-          questionsDesc:'关于Vislex功能和差异的清晰解答。',
           aboutTitle:'关于Vislex', aboutDesc:'工具背后的故事。', builtBy:'开发者', disclaimer:'这是一个研究原型，不构成法律建议。',
           historyTitle:'历史记录', clearAll:'清除全部', historyEmpty:'暂无分析记录。使用工具后将在此显示历史。',
           settingsTitle:'设置', resetDefaults:'恢复默认设置', settingsSaved:'设置已自动保存。',
@@ -4350,7 +4448,7 @@
           refreshNote:'⟳ 更改语言后，请刷新页面以获得完整体验。',
         
           homeSubtitle:'协助处理全球合同、法律和交易的工具。',
-          homeBtn:'了解使用方法', homeEyebrow:'面向律师的贸易风险筛查', homeHeadline:'用通俗语言说明CFIUS、制裁与关税风险。', homeIntro:'描述一笔交易或上传合同。Vislex会对照联邦来源进行核查，并生成一份可供您核实的备忘录。', homeStart:'筛查交易', homeDealTitle:'交易风险筛查器', homeDealDesc:'风险评级、交易障碍，以及按监管机构划分的风险表。', homeFederalDesc:'查询OFAC、BIS、USTR等，并附引用来源。', homeDocDesc:'上传合同，获取关键条款、缺漏和风险。', homeFactLangs:'种语言', homeFactAccounts:'无需账户', homeFactAccountsNote:'历史记录保留在您的浏览器中', homeFactProto:'研究原型', homeFactProtoNote:'不构成法律建议', eyebrowGuide:'指南', eyebrowProject:'项目', runLabel:'分析中…', runDone:'结果已就绪。', runError:'出现问题，请重试。', needDeal:'请先描述一笔交易。', needSearch:'请先输入搜索词。', needDoc:'请先上传文件或图片。', toastCopied:'已复制到剪贴板。', toastCopyFailed:'无法复制，请选中文本后手动复制。', toastExport:'已在新标签页中开始导出PDF。', toastPopup:'浏览器拦截了导出标签页。请允许弹出窗口后重试。', holdStart:'请继续按住以清除保存的数据。', holdCancel:'已取消，未清除任何数据。', confirmAgain:'再次点击以确认',
+          homeBtn:'了解使用方法', homeEyebrow:'面向律师的贸易风险筛查', homeHeadline:'用通俗语言说明CFIUS、制裁与关税风险。', homeIntro:'描述一笔交易或上传合同。Vislex会对照联邦来源进行核查，并生成一份可供您核实的备忘录。', homeStart:'筛查交易', homeDealTitle:'交易风险筛查器', homeDealDesc:'风险评级、交易障碍，以及按监管机构划分的风险表。', homeFederalDesc:'查询OFAC、BIS、USTR等，并附引用来源。', homeDocDesc:'上传合同，获取关键条款、缺漏和风险。', homeFactLangs:'种语言', homeFactAccounts:'无需账户', homeFactAccountsNote:'历史记录保留在您的浏览器中', homeFactProto:'研究原型', homeFactProtoNote:'不构成法律建议', eyebrowGuide:'指南', eyebrowProject:'项目', runLabel:'分析中…', openMenu:'打开菜单', closeMenu:'关闭菜单', closeLabel:'关闭', askCicero:'询问Cicero', clearText:'清除文本', exportedBtn:'已打开', fileError:'无法读取此文件。请尝试TXT、PDF、DOCX、JPG或PNG文件。', runDone:'结果已就绪。', runError:'出现问题，请重试。', needDeal:'请先描述一笔交易。', needSearch:'请先输入搜索词。', needDoc:'请先上传文件或图片。', toastCopied:'已复制到剪贴板。', toastCopyFailed:'无法复制，请选中文本后手动复制。', toastExport:'已在新标签页中开始导出PDF。', toastPopup:'浏览器拦截了导出标签页。请允许弹出窗口后重试。', holdStart:'请继续按住以清除保存的数据。', holdCancel:'已取消，未清除任何数据。', confirmAgain:'再次点击以确认',
           questionsTitle:'常见问题。',
           copyBtn:'复制',
           exportBtn:'导出PDF',
@@ -4379,7 +4477,7 @@
           dbAdcvd:'商务部反倾销/反补贴税令',
           dbBis:'BIS出口管制',
           chipCicero:'Cicero人工智能助手',
-          chipCiceroDesc:'点击右下角的罗马半身像图标询问任何分析问题',
+          chipCiceroDesc:'点击右下角的圆形C按钮，询问任何分析问题',
           chipSelection:'文本选择工具栏',
           chipSelectionDesc:'高亮显示任何输出文本以立即解释、简化或定义术语',
           chipExport:'导出和复制',
@@ -4494,7 +4592,6 @@
           bioParagraph2:'我建立Vislex是为了结合我对经济学、人工智能和法律框架的兴趣。',
           questionsHeroTitle:'Vislex旨在回答跨境交易结束前的法律风险问题。',
           questionsHeroDesc:'Vislex不仅仅对进口商品进行分类，而是帮助以律师实际可用的格式揭示CFIUS、制裁、关税和尽职调查问题。',
-          questionsKicker:'产品说明',
         },
         ar: {
           tools:'الأدوات', about:'حول', howItWorks:'كيف يعمل', questions:'أسئلة',
@@ -4504,7 +4601,6 @@
           federalSearch:'البحث الفيدرالي المباشر', federalDesc:'استعلم عن قاعدة بيانات تنظيمية أمريكية محددة.', federalDbLabel:'اختر قاعدة البيانات', federalLabel:'مصطلح البحث', federalPlaceholder:'مثال: مصدرو بثق الألومنيوم من الصين', search:'بحث',
           docAnalyzer:'محلل المستندات', docDesc:'قم بتحميل عقد وسيقوم Vislex بفحصه بحثاً عن بنود المخاطر التجارية.', docUploadLabel:'تحميل المستند', docContextLabel:'سياق إضافي (اختياري)', docContextPlaceholder:'مثال: هذه اتفاقية توريد بين مشترٍ أمريكي ومصنع صيني.', analyzeDoc:'تحليل المستند', docUploadText:'أسقط ملفك هنا أو', docUploadBrowse:'تصفح', docNoFile:'لم يتم اختيار ملف',
           howTitle:'كيف يعمل', howDesc:'انقر على "عرض مباشر" — كل أداة تستدعي واجهة برمجية حقيقية. انتظر 10-20 ثانية.', keyFeatures:'الميزات الرئيسية', interactiveDemos:'عروض تفاعلية', runLiveDemo:'عرض مباشر ↗', tryLive:'جرب مباشرةً ↗',
-          questionsDesc:'إجابات واضحة حول ما يفعله Vislex وكيف يختلف.',
           aboutTitle:'حول Vislex', aboutDesc:'القصة وراء الأداة.', builtBy:'أُنشئ بواسطة', disclaimer:'هذا نموذج أولي للبحث وليس استشارة قانونية.',
           historyTitle:'السجل', clearAll:'مسح الكل', historyEmpty:'لا تحليلات بعد. استخدم أداة لرؤية السجل هنا.',
           settingsTitle:'الإعدادات', resetDefaults:'استعادة الافتراضيات', settingsSaved:'يتم حفظ الإعدادات تلقائياً.',
@@ -4520,7 +4616,7 @@
           refreshNote:'⟳ بعد تغيير اللغة، أعد تحميل الصفحة للحصول على تجربة كاملة.',
         
           homeSubtitle:'أداة للمساعدة في العقود العالمية والقانون والمعاملات.',
-          homeBtn:'شاهد كيف يعمل', homeEyebrow:'فحص المخاطر التجارية للمحامين', homeHeadline:'مخاطر CFIUS والعقوبات والتعريفات الجمركية بلغة واضحة.', homeIntro:'صف صفقة أو حمّل عقداً. يراجعها Vislex مقابل المصادر الفيدرالية ويقدم لك مذكرة يمكنك التحقق منها.', homeStart:'افحص صفقة', homeDealTitle:'فاحص مخاطر الصفقة', homeDealDesc:'تصنيف المخاطر وعوائق الصفقة وجدول حسب الجهة التنظيمية.', homeFederalDesc:'ابحث في OFAC وBIS وUSTR وغيرها مع مصادر موثقة.', homeDocDesc:'حمّل عقداً واحصل على البنود الرئيسية والثغرات والمخاطر.', homeFactLangs:'لغات', homeFactAccounts:'بدون حسابات', homeFactAccountsNote:'يبقى السجل في متصفحك', homeFactProto:'نموذج بحثي أولي', homeFactProtoNote:'ليس استشارة قانونية', eyebrowGuide:'دليل', eyebrowProject:'المشروع', runLabel:'جارٍ التحليل…', runDone:'النتيجة جاهزة.', runError:'حدث خطأ ما. يرجى المحاولة مرة أخرى.', needDeal:'صف صفقة أولاً.', needSearch:'أدخل مصطلح بحث أولاً.', needDoc:'حمّل مستنداً أو صورة أولاً.', toastCopied:'تم النسخ إلى الحافظة.', toastCopyFailed:'تعذّر النسخ. حدد النص وانسخه يدوياً.', toastExport:'بدأ تصدير PDF في علامة تبويب جديدة.', toastPopup:'حظر المتصفح علامة تبويب التصدير. اسمح بالنوافذ المنبثقة وحاول مرة أخرى.', holdStart:'استمر في الضغط لمسح البيانات المحفوظة.', holdCancel:'تم الإلغاء. لم يُمسح أي شيء.', confirmAgain:'انقر مرة أخرى للتأكيد',
+          homeBtn:'شاهد كيف يعمل', homeEyebrow:'فحص المخاطر التجارية للمحامين', homeHeadline:'مخاطر CFIUS والعقوبات والتعريفات الجمركية بلغة واضحة.', homeIntro:'صف صفقة أو حمّل عقداً. يراجعها Vislex مقابل المصادر الفيدرالية ويقدم لك مذكرة يمكنك التحقق منها.', homeStart:'افحص صفقة', homeDealTitle:'فاحص مخاطر الصفقة', homeDealDesc:'تصنيف المخاطر وعوائق الصفقة وجدول حسب الجهة التنظيمية.', homeFederalDesc:'ابحث في OFAC وBIS وUSTR وغيرها مع مصادر موثقة.', homeDocDesc:'حمّل عقداً واحصل على البنود الرئيسية والثغرات والمخاطر.', homeFactLangs:'لغات', homeFactAccounts:'بدون حسابات', homeFactAccountsNote:'يبقى السجل في متصفحك', homeFactProto:'نموذج بحثي أولي', homeFactProtoNote:'ليس استشارة قانونية', eyebrowGuide:'دليل', eyebrowProject:'المشروع', runLabel:'جارٍ التحليل…', openMenu:'فتح القائمة', closeMenu:'إغلاق القائمة', closeLabel:'إغلاق', askCicero:'اسأل سيسيرو', clearText:'مسح النص', exportedBtn:'تم الفتح', fileError:'تعذّرت قراءة هذا الملف. جرّب ملف TXT أو PDF أو DOCX أو JPG أو PNG.', runDone:'النتيجة جاهزة.', runError:'حدث خطأ ما. يرجى المحاولة مرة أخرى.', needDeal:'صف صفقة أولاً.', needSearch:'أدخل مصطلح بحث أولاً.', needDoc:'حمّل مستنداً أو صورة أولاً.', toastCopied:'تم النسخ إلى الحافظة.', toastCopyFailed:'تعذّر النسخ. حدد النص وانسخه يدوياً.', toastExport:'بدأ تصدير PDF في علامة تبويب جديدة.', toastPopup:'حظر المتصفح علامة تبويب التصدير. اسمح بالنوافذ المنبثقة وحاول مرة أخرى.', holdStart:'استمر في الضغط لمسح البيانات المحفوظة.', holdCancel:'تم الإلغاء. لم يُمسح أي شيء.', confirmAgain:'انقر مرة أخرى للتأكيد',
           questionsTitle:'أسئلة.',
           copyBtn:'نسخ',
           exportBtn:'تصدير PDF',
@@ -4549,7 +4645,7 @@
           dbAdcvd:'أوامر AD/CVD التجارية',
           dbBis:'ضوابط تصدير BIS',
           chipCicero:'مساعد سيسيرو الذكي',
-          chipCiceroDesc:'انقر على أيقونة التمثال الروماني في أسفل اليمين لطرح أسئلة حول أي تحليل',
+          chipCiceroDesc:'انقر على زر C الدائري في أسفل اليمين لطرح أسئلة حول أي تحليل',
           chipSelection:'شريط تحديد النص',
           chipSelectionDesc:'قم بتمييز أي نص للشرح أو التبسيط أو تعريف المصطلح فوراً',
           chipExport:'تصدير ونسخ',
@@ -4664,7 +4760,6 @@
           bioParagraph2:'بنيت Vislex لدمج اهتمامي بالاقتصاد والذكاء الاصطناعي والأطر القانونية.',
           questionsHeroTitle:'Vislex مبني للإجابة على أسئلة المخاطر القانونية قبل إغلاق صفقة عابرة للحدود.',
           questionsHeroDesc:'بدلاً من مجرد تصنيف الواردات، يساعد Vislex في الكشف عن مشكلات CFIUS والعقوبات والتعريفات الجمركية والعناية الواجبة بتنسيق يمكن للمحامين استخدامه فعلياً.',
-          questionsKicker:'وضوح المنتج',
         }
       };
 
@@ -4692,6 +4787,7 @@
       function applyLanguage(lang) {
         applyLanguageCore(lang);
         try { applyPolicyLanguage(lang); } catch (e) { console.error(e); }
+        applyLabels();
         replayEntrance();
       }
 
@@ -4720,7 +4816,7 @@
           'Home': t.homeTip
         };
         sideBtns.forEach(btn => {
-          const tip = btn.getAttribute('data-tip');
+          const tip = btn.dataset.tipKey || (btn.dataset.tipKey = btn.getAttribute('data-tip')); // the English name stays the key, so any language can follow any other
           if (tipMap[tip]) btn.setAttribute('data-tip', tipMap[tip]);
         });
         const settingsBtn = document.querySelector('.settings-cog-btn');
@@ -4791,10 +4887,6 @@
         document.querySelectorAll('.how-demo-label').forEach((label, idx) => {
           label.textContent = (idx % 2 === 0) ? t.demoInputLabel : t.demoOutputLabel;
         });
-
-        // ── QUESTIONS ──
-        const qp = document.querySelector('#panel-questions .panel-header p');
-        if (qp) qp.textContent = t.questionsDesc;
 
         // ── ABOUT ──
         const ah = document.querySelector('#panel-about .panel-header h2');
@@ -5002,8 +5094,6 @@
         if (qHeroTitle) qHeroTitle.textContent = t.questionsHeroTitle;
         const qHeroDesc = document.querySelector('.questions-hero p');
         if (qHeroDesc) qHeroDesc.textContent = t.questionsHeroDesc;
-        const qKicker = document.querySelector('.questions-kicker');
-        if (qKicker) qKicker.textContent = t.questionsKicker;
 
         // ── ABOUT BIO ──
         const bioParagraphs = document.querySelectorAll('.about-bio-text');
@@ -5246,4 +5336,18 @@
   </div>
 
 
+  <script>
+    /* SETTINGS OPTIONS: a check that draws itself, and a slight squash when chosen */
+    document.querySelectorAll('.settings-opt').forEach(opt => {
+      opt.insertAdjacentHTML('beforeend', '<svg class="opt-check" viewBox="0 0 14 14" aria-hidden="true"><path pathLength="1" d="M2 7.5l3.5 3.5L12 3.5"></path></svg>');
+      const sync = () => opt.setAttribute('aria-pressed', String(opt.classList.contains('active')));
+      new MutationObserver(sync).observe(opt, { attributes: true, attributeFilter: ['class'] });
+      sync();
+      opt.addEventListener('click', () => {
+        opt.classList.remove('is-squashed'); opt.offsetWidth; opt.classList.add('is-squashed');
+        setTimeout(() => opt.classList.remove('is-squashed'), 250);
+      });
+    });
+    applyLabels();
+  </script>
 </body></html>
