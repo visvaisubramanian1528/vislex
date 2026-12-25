@@ -32,4 +32,4 @@ Then open http://localhost:3000.
 
 Built by
 
-Visvai Subramanian — Econ major, CS minor, University of Maryland. Made to combine an interest in economics, AI, and legal frameworks.
+Visvai Subramanian — Econ major, Business Analytics minor, University of Maryland. Made to combine an interest in economics, AI, and legal frameworks.
