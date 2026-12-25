@@ -169,49 +169,88 @@
     .loader-step.done .step-dot{background:var(--risk-ok)}
     .loader-step.done{color:var(--risk-ok)}
 
-    /* ── RESULTS ── */
-    .result-box{margin-top:calc(var(--space)*7);background:var(--surface);border:var(--border-width) solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-card);display:none;overflow:hidden}
-    .result-banner{padding:calc(var(--space)*5) calc(var(--space)*7);background:var(--bg);border-bottom:var(--border-width) solid var(--border)}
-    .result-banner .memo-meta{font-size:var(--font-size-xs);letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:calc(var(--space)*1.5)}
-    .result-banner h3{font-family:var(--font-sans);font-weight:900;font-size:var(--font-size-xl);color:var(--text-strong);margin-bottom:calc(var(--space)*2);letter-spacing:-0.4px}
-    .result-banner p{font-size:var(--font-size-base);color:var(--text);line-height:1.7}
-    .risk-badge{display:inline-block;padding:var(--space) calc(var(--space)*3.5);border-radius:20px;font-size:var(--font-size-sm);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:calc(var(--space)*2.5)}
-    .risk-CRITICAL{background:var(--risk-high-bg);color:var(--risk-high);border:var(--border-width) solid var(--risk-high-border)}
-    .risk-HIGH{background:var(--risk-high-bg);color:var(--risk-high);border:var(--border-width) solid var(--risk-high-border)}
-    .risk-MEDIUM{background:var(--risk-warning-bg);color:var(--risk-warning);border:var(--border-width) solid var(--risk-warning-border)}
-    .risk-LOW{background:var(--risk-ok-bg);color:var(--risk-ok);border:var(--border-width) solid var(--risk-ok-border)}
-    .risk-UNAVAILABLE{background:var(--risk-gray-bg);color:var(--text);border:var(--border-width) solid var(--risk-gray-border)}
-    .result-section{padding:calc(var(--space)*6) calc(var(--space)*7);border-bottom:var(--border-width) solid var(--border)}
-    .result-section:last-child{border-bottom:none}
-    .result-section p{font-size:var(--font-size-base);color:var(--text);line-height:1.75;margin:0}
-    .result-section-title{font-size:var(--font-size-sm);font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:calc(var(--space)*4);padding-bottom:calc(var(--space)*2);border-bottom:var(--border-width) solid var(--border)}
-    .result-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0}
-    .result-list li{font-size:var(--font-size-base);color:var(--text);line-height:1.7;padding:calc(var(--space)*2.5) 0 calc(var(--space)*2.5) 22px;position:relative;border-bottom:var(--border-width) solid var(--border)}
-    .result-list li:last-child{border-bottom:none}
-    .result-list li::before{content:'›';position:absolute;left:0;color:var(--accent);font-size:var(--font-size-lg);top:9px;font-weight:700}
-    .risk-table{width:100%;border-collapse:collapse;font-size:var(--font-size-md);margin-top:var(--space)}
-    .risk-table th{text-align:left;font-size:var(--font-size-xs);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);padding:calc(var(--space)*2.5) calc(var(--space)*3.5);border-bottom:var(--border-width) solid var(--border)}
-    .risk-table td{padding:calc(var(--space)*3) calc(var(--space)*3.5);border-bottom:var(--border-width) solid var(--surface);color:var(--text);vertical-align:top;line-height:1.65;font-size:var(--font-size-md)}
-    .risk-table tr:last-child td{border-bottom:none}
-    .risk-table tr:hover td{background:var(--accent-soft)}
-    .tag{display:inline-block;padding:calc(var(--space)*0.5) calc(var(--space)*2.5);border-radius:var(--radius-card);font-size:var(--font-size-xs);font-weight:700;letter-spacing:0.5px;text-transform:uppercase;white-space:nowrap}
-    .tag-HIGH{background:var(--risk-high-bg);color:var(--risk-high)}
-    .tag-MEDIUM{background:var(--risk-warning-bg);color:var(--risk-warning)}
-    .tag-LOW{background:var(--risk-ok-bg);color:var(--risk-ok)}
-    .tag-CRITICAL{background:var(--risk-high-bg);color:var(--risk-high)}
-    .output-actions{display:flex;gap:calc(var(--space)*2.5);padding:calc(var(--space)*3.5) calc(var(--space)*7);background:var(--bg);border-top:var(--border-width) solid var(--border);justify-content:flex-end;flex-wrap:wrap}
+    /* ── TOOL FORMS ── */
+    .tool-form{background:var(--surface);border:var(--border-width) solid var(--border);border-radius:var(--radius-card);padding:calc(var(--space)*6) calc(var(--space)*7) calc(var(--space)*7)}
+    .tool-form>label:first-child{margin-top:0}
+
+    /* ── RESULTS: one memo layout shared by Deal Screener, Federal Search and Document Analyzer ── */
+    .result-box{margin-top:calc(var(--space)*7);background:var(--surface);border:var(--border-width) solid var(--border);border-radius:var(--radius-card);display:none;overflow:hidden}
+    .result-banner,.fr-header{padding:calc(var(--space)*7) calc(var(--space)*7) calc(var(--space)*6)}
+    .result-section,.fr-section,.da-section,.citations-section{padding:calc(var(--space)*6) calc(var(--space)*7);border-top:var(--border-width) solid var(--border)}
+    .result-section:first-child,.fr-section:first-child,.da-section:first-child{border-top:none}
+    .memo-head,.fr-header-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:calc(var(--space)*3) calc(var(--space)*6)}
+    .memo-head>:first-child,.fr-header-top>:first-child{flex:1 1 240px;min-width:0}
+    .memo-meta,.fr-label{font-size:var(--font-size-xs);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:calc(var(--space)*2)}
+    .result-banner h3,.fr-title{font-size:var(--font-size-xl);font-weight:700;line-height:1.3;letter-spacing:-0.01em;color:var(--text-strong)}
+    .result-banner p{margin-top:calc(var(--space)*4)}
+    .result-section-title,.fr-section-title,.da-section-title,.citations-title{font-size:var(--font-size-xs);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--risk-gray);margin-bottom:calc(var(--space)*4)}
+    .result-banner p,.result-section p,.fr-summary-text,.da-summary-text{font-size:var(--font-size-base);color:var(--text);line-height:1.7}
+    .result-section p.result-disclaimer,.fr-section p.result-disclaimer,.da-section p.result-disclaimer{font-size:var(--font-size-sm);font-style:italic;color:var(--risk-gray);line-height:1.6}
+
+    /* Risk pills. CRITICAL is a solid fill, HIGH a tint, so the two never look alike. */
+    .risk-badge,.fr-status-pill{display:inline-block;flex-shrink:0;padding:var(--space) calc(var(--space)*3);border:var(--border-width) solid transparent;border-radius:20px;font-size:var(--font-size-sm);font-weight:600;line-height:1.5;white-space:nowrap}
+    .result-banner>.risk-badge{margin-bottom:calc(var(--space)*2.5)}
+    .risk-CRITICAL{background:var(--risk-high);color:var(--on-accent);border-color:var(--risk-high)}
+    .risk-HIGH{background:var(--risk-high-bg);color:var(--risk-high);border-color:var(--risk-high-border)}
+    .risk-MEDIUM{background:var(--risk-warning-bg);color:var(--risk-warning);border-color:var(--risk-warning-border)}
+    .risk-LOW{background:var(--risk-ok-bg);color:var(--risk-ok);border-color:var(--risk-ok-border)}
+    .risk-UNAVAILABLE{background:var(--risk-gray-bg);color:var(--risk-gray);border-color:var(--risk-gray-border)}
+    .tag,.da-pill{display:inline-block;padding:calc(var(--space)*0.5) calc(var(--space)*2.5);border:var(--border-width) solid transparent;border-radius:20px;font-size:var(--font-size-xs);font-weight:600;line-height:1.5;white-space:nowrap}
+    .tag-CRITICAL{background:var(--risk-high);color:var(--on-accent);border-color:var(--risk-high)}
+    .tag-HIGH,.da-pill-red{background:var(--risk-high-bg);color:var(--risk-high);border-color:var(--risk-high-border)}
+    .tag-MEDIUM,.da-pill-orange,.da-pill-yellow{background:var(--risk-warning-bg);color:var(--risk-warning);border-color:var(--risk-warning-border)}
+    .tag-LOW,.da-pill-green{background:var(--risk-ok-bg);color:var(--risk-ok);border-color:var(--risk-ok-border)}
+
+    /* Rows: numbered findings, clauses, checklists, next steps */
+    .result-list,.fr-steps-list,.da-steps-list,.da-missing-list{list-style:none;padding:0;margin:0}
+    .result-list li,.fr-finding-card,.da-clause-card,.da-missing-item{padding-block:calc(var(--space)*3);border-top:var(--border-width) solid var(--border)}
+    .result-list li:first-child,.fr-finding-card:first-child,.da-clause-card:first-child,.da-missing-item:first-child{padding-top:0;border-top:none}
+    .result-list li:last-child,.fr-finding-card:last-child,.da-clause-card:last-child,.da-missing-item:last-child{padding-bottom:0}
+    .result-list li,.fr-finding-text,.da-clause-text,.da-missing-item,.fr-step-item,.da-step-item{font-size:var(--font-size-base);color:var(--text);line-height:1.7;overflow-wrap:break-word}
+    .fr-finding-num,.da-clause-num,.result-list.is-numbered li::before,.da-missing-item::before{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;border:var(--border-width) solid var(--border-strong);border-radius:50%;font-size:var(--font-size-xs);font-weight:500;font-variant-numeric:tabular-nums;line-height:1;color:var(--accent)}
+    .result-list li,.fr-step-item,.da-step-item{display:grid;grid-template-columns:calc(var(--space)*4) minmax(0,1fr);column-gap:calc(var(--space)*2)}
+    .result-list li::before,.fr-step-item::before,.da-step-item::before{content:'→';color:var(--accent)}
+    .result-list.is-numbered{counter-reset:finding}
+    .result-list.is-numbered li,.da-missing-item{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:calc(var(--space)*3)}
+    .result-list.is-numbered li::before{counter-increment:finding;content:counter(finding)}
+    .da-missing-item::before{content:'?';color:var(--risk-warning);border-color:var(--risk-warning-border)}
+    .fr-finding-card{display:flex;align-items:flex-start;gap:calc(var(--space)*3)}
+    .fr-step-item+.fr-step-item,.da-step-item+.da-step-item{margin-top:calc(var(--space)*2.5)}
+    /* A clause reads: numeral, text, pill at the end of the row, quote underneath */
+    .da-clause-card{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:calc(var(--space)*3);align-items:start}
+    .da-clause-header{display:contents}
+    .da-clause-num{grid-column:1;grid-row:1}
+    .da-clause-text{grid-column:2;grid-row:1}
+    .da-clause-header .da-pill{grid-column:3;grid-row:1}
+    .da-clause-quote{grid-column:2;margin-top:calc(var(--space)*2);padding-inline-start:calc(var(--space)*3);border-inline-start:2px solid var(--border-strong);font-size:var(--font-size-md);font-style:italic;line-height:1.6;color:var(--risk-gray)}
+
+    .risk-table{width:100%;border-collapse:collapse}
+    .risk-table th{text-align:start;font-size:var(--font-size-xs);font-weight:600;color:var(--risk-gray);padding:0 calc(var(--space)*3) calc(var(--space)*2)}
+    .risk-table td{padding:calc(var(--space)*3);border-top:var(--border-width) solid var(--border);font-size:var(--font-size-md);color:var(--text);line-height:1.6;vertical-align:top}
+    .risk-table :is(th,td):first-child{padding-inline-start:0}
+    .risk-table :is(th,td):last-child{padding-inline-end:0}
+    .risk-table tr:last-child td{padding-bottom:0}
+    .risk-table .risk-table-area{font-weight:600;color:var(--text-strong)}
+
+    .citation-list,.fr-sources-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--space)*2.5)}
+    .citation-item,.fr-source-card{display:flex;align-items:flex-start;gap:calc(var(--space)*2.5);padding:calc(var(--space)*3) calc(var(--space)*3.5);background:var(--surface);border:var(--border-width) solid var(--border);border-radius:var(--radius);text-decoration:none;transition:border-color var(--duration) ease-out}
+    .citation-item:hover,.fr-source-card:hover{border-color:var(--accent)}
+    .citation-item .cite-num,.fr-source-num{flex-shrink:0;font-size:var(--font-size-xs);font-variant-numeric:tabular-nums;line-height:1.8;color:var(--text-muted)}
+    .citation-item>div,.fr-source-body{flex:1;min-width:0}
+    .citation-item a,.fr-source-name{font-size:var(--font-size-md);font-weight:600;line-height:1.5;color:var(--accent);text-decoration:none;overflow-wrap:break-word}
+    .citation-item a:hover{text-decoration:underline}
+    .citation-item .cite-desc,.fr-source-desc{margin-top:calc(var(--space)*0.5);font-size:var(--font-size-sm);line-height:1.5;color:var(--risk-gray)}
+
+    .output-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:calc(var(--space)*2.5);padding:calc(var(--space)*4) calc(var(--space)*7);border-top:var(--border-width) solid var(--border)}
     .action-btn{display:flex;align-items:center;gap:7px;background:var(--surface);border:var(--border-width) solid var(--border);color:var(--text-muted);font-family:var(--font-sans);font-size:var(--font-size-sm);font-weight:500;padding:calc(var(--space)*2) calc(var(--space)*4);border-radius:var(--radius);cursor:pointer;transition:all var(--duration) ease}
     .action-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--text-strong)}
     .action-btn.copied{background:var(--risk-ok-bg);border-color:var(--risk-ok-border);color:var(--risk-ok)}
-    .citations-section{padding:calc(var(--space)*5) calc(var(--space)*7);background:var(--bg);border-top:var(--border-width) solid var(--border)}
-    .citations-title{font-size:var(--font-size-xs);font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--risk-gray);margin-bottom:calc(var(--space)*3)}
-    .citation-list{display:flex;flex-direction:column;gap:calc(var(--space)*2)}
-    .citation-item{display:flex;align-items:flex-start;gap:calc(var(--space)*2.5);font-size:var(--font-size-md);color:var(--risk-gray)}
-    .citation-item .cite-num{font-size:var(--font-size-xs);font-weight:700;color:var(--text-muted);background:var(--surface);border:var(--border-width) solid var(--border);border-radius:var(--radius);padding:calc(var(--space)*0.5) calc(var(--space)*1.5);white-space:nowrap;margin-top:1px}
-    .citation-item a{color:var(--accent);text-decoration:none;transition:color var(--duration);line-height:1.5}
-    .citation-item a:hover{color:var(--accent);text-decoration:underline}
-    .citation-item .cite-desc{color:var(--risk-gray);font-size:var(--font-size-sm);margin-top:calc(var(--space)*0.5)}
-    .error-box{margin-top:calc(var(--space)*7);background:var(--risk-high-bg);border:var(--border-width) solid var(--risk-high-border);border-left:3px solid var(--risk-high);padding:calc(var(--space)*5) calc(var(--space)*6);border-radius:var(--radius-card);font-size:var(--font-size-base);color:var(--risk-high);display:none}
+    .error-box{margin-top:calc(var(--space)*7);background:var(--risk-high-bg);border:var(--border-width) solid var(--risk-high-border);padding:calc(var(--space)*4) calc(var(--space)*5);border-radius:var(--radius-card);font-size:var(--font-size-base);color:var(--risk-high);display:none}
+
+    /* Arabic: letter-spacing breaks joined letters, and arrows must point the reading way */
+    [dir="rtl"] :is(.memo-meta,.fr-label,.result-section-title,.fr-section-title,.da-section-title,.citations-title,.fr-risk-label){letter-spacing:0}
+    [dir="rtl"] :is(.result-list:not(.is-numbered) li,.fr-step-item,.da-step-item)::before{content:'←'}
+    @media print{.result-list li,.fr-finding-card,.da-clause-card,.da-missing-item,.fr-step-item,.da-step-item,.fr-risk-item,.citation-item,.fr-source-card,.risk-table tr{break-inside:avoid}}
 
     /* ── UPLOAD ZONE ── */
     .upload-zone{margin-top:calc(var(--space)*2);border:2px dashed var(--border);border-radius:var(--radius-card);padding:calc(var(--space)*8) calc(var(--space)*5);text-align:center;cursor:pointer;transition:all var(--duration) ease;background:var(--surface);position:relative}
@@ -418,11 +457,6 @@
         .home-content h1 { font-size: clamp(48px, 16vw, 80px) !important; }
         .home-subtitle { font-size: var(--font-size-lg) !important; }
         .hero-btn { padding: calc(var(--space)*3.5) calc(var(--space)*7); font-size: var(--font-size-sm); }
-        .result-banner { padding: calc(var(--space)*4) calc(var(--space)*4.5); }
-        .result-section { padding: calc(var(--space)*4.5) calc(var(--space)*4.5); }
-        .output-actions { padding: calc(var(--space)*3) calc(var(--space)*4.5); }
-        .risk-table { font-size: var(--font-size-xs); }
-        .risk-table th, .risk-table td { padding: calc(var(--space)*2) calc(var(--space)*2); }
         .how-card-top { flex-direction: column; gap: calc(var(--space)*3.5); }
         .how-features-grid { grid-template-columns: 1fr; }
         .run-demo-btn { width: 100%; text-align: center; }
@@ -826,260 +860,16 @@
         color: var(--text-strong);
       }
 
-      /* ══════════════════════════════
-         FEDERAL SEARCH REPORT LAYOUT
-      ══════════════════════════════ */
-      .fr-header {
-        padding: calc(var(--space)*6) calc(var(--space)*7) calc(var(--space)*5);
-        background: var(--bg);
-        border-bottom: var(--border-width) solid var(--border);
-      }
-      .fr-header-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: calc(var(--space)*4);
-        margin-bottom: calc(var(--space)*4);
-      }
-      .fr-label {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 600;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin-bottom: calc(var(--space)*1.5);
-      }
-      .fr-title {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xl);
-        font-weight: 900;
-        color: var(--text-strong);
-        letter-spacing: -0.3px;
-      }
-      .fr-status-pill {
-        display: inline-block;
-        padding: calc(var(--space)*1.5) calc(var(--space)*3.5);
-        border-radius: 20px;
-        font-size: var(--font-size-sm);
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        border: var(--border-width) solid;
-        white-space: nowrap;
-        flex-shrink: 0;
-        margin-top: var(--space);
-      }
-      .fr-meta-row {
-        display: flex;
-        gap: calc(var(--space)*6);
-        flex-wrap: wrap;
-      }
-      .fr-meta-item {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        color: var(--text);
-      }
-      .fr-meta-label {
-        font-weight: 700;
-        color: var(--accent);
-        margin-right: var(--space);
-      }
+      /* ── FEDERAL SEARCH ── */
+      .fr-meta-row{display:flex;flex-wrap:wrap;gap:var(--space) calc(var(--space)*6);margin-top:calc(var(--space)*4)}
+      .fr-meta-item{font-size:var(--font-size-md);color:var(--text);min-width:0;overflow-wrap:anywhere}
+      .fr-meta-label{color:var(--risk-gray);margin-inline-end:var(--space)}
+      .fr-risk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--border-width);background:var(--border);border:var(--border-width) solid var(--border);border-radius:var(--radius);overflow:hidden}
+      .fr-risk-item{display:flex;flex-direction:column;gap:calc(var(--space)*1.5);padding:calc(var(--space)*4);background:var(--surface)}
+      .fr-risk-label{font-size:var(--font-size-sm);color:var(--risk-gray)}
+      .fr-risk-val{font-size:var(--font-size-base);font-weight:600}
 
-      .fr-section {
-        padding: calc(var(--space)*5) calc(var(--space)*7);
-        border-bottom: var(--border-width) solid var(--border);
-      }
-      .fr-section:last-child { border-bottom: none; }
-      .fr-section-title {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 700;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin-bottom: calc(var(--space)*3.5);
-        padding-bottom: calc(var(--space)*2);
-        border-bottom: var(--border-width) solid var(--border);
-      }
-      .fr-summary-text {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-base);
-        color: var(--text);
-        line-height: 1.75;
-        margin: 0;
-      }
-
-      /* Key Findings cards */
-      .fr-findings-list {
-        display: flex;
-        flex-direction: column;
-        gap: calc(var(--space)*2.5);
-      }
-      .fr-finding-card {
-        display: flex;
-        align-items: flex-start;
-        gap: calc(var(--space)*3.5);
-        background: var(--bg);
-        border: var(--border-width) solid var(--border);
-        border-left: 3px solid var(--accent);
-        border-radius: var(--radius);
-        padding: calc(var(--space)*3) calc(var(--space)*4);
-      }
-      .fr-finding-num {
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        background: var(--accent-soft);
-        color: var(--accent);
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        margin-top: 1px;
-      }
-      .fr-finding-text {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        color: var(--text);
-        line-height: 1.6;
-      }
-
-      /* Risk Snapshot grid */
-      .fr-risk-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: calc(var(--space)*2.5);
-      }
-      .fr-risk-item {
-        background: var(--bg);
-        border: var(--border-width) solid var(--border);
-        border-radius: var(--radius-card);
-        padding: calc(var(--space)*3) calc(var(--space)*4);
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      .fr-risk-label {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        color: var(--risk-gray);
-        text-transform: uppercase;
-      }
-      .fr-risk-val {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        font-weight: 700;
-      }
-
-      /* Next Steps */
-      .fr-steps-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: calc(var(--space)*2);
-      }
-      .fr-step-item {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        color: var(--text);
-        line-height: 1.6;
-        padding: calc(var(--space)*2.5) calc(var(--space)*3.5) calc(var(--space)*2.5) 36px;
-        position: relative;
-        background: var(--bg);
-        border: var(--border-width) solid var(--border);
-        border-radius: var(--radius);
-      }
-      .fr-step-item::before {
-        content: '→';
-        position: absolute;
-        left: 14px;
-        top: 10px;
-        color: var(--accent);
-        font-weight: 700;
-      }
-
-      /* Sources */
-      .fr-sources-list {
-        display: flex;
-        flex-direction: column;
-        gap: calc(var(--space)*2);
-      }
-      .fr-source-card {
-        display: flex;
-        align-items: flex-start;
-        gap: calc(var(--space)*3);
-        background: var(--surface);
-        border: var(--border-width) solid var(--border);
-        border-radius: var(--radius-card);
-        padding: calc(var(--space)*3) calc(var(--space)*4);
-        text-decoration: none;
-        transition: border-color var(--duration), background var(--duration);
-      }
-      .fr-source-card:hover {
-        border-color: var(--accent);
-        background: var(--bg);
-      }
-      .fr-source-num {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 700;
-        color: var(--accent);
-        background: var(--accent-soft);
-        border: var(--border-width) solid var(--border-strong);
-        border-radius: var(--radius);
-        padding: calc(var(--space)*0.5) 7px;
-        white-space: nowrap;
-        flex-shrink: 0;
-        margin-top: calc(var(--space)*0.5);
-      }
-      .fr-source-body { flex: 1; min-width: 0; }
-      .fr-source-name {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        font-weight: 700;
-        color: var(--accent);
-        margin-bottom: 3px;
-        word-break: break-word;
-      }
-      .fr-source-desc {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        color: var(--risk-gray);
-        line-height: 1.4;
-      }
-
-      @media (max-width: 640px) {
-        .fr-risk-grid { grid-template-columns: 1fr; }
-        .fr-header { padding: calc(var(--space)*4.5) calc(var(--space)*4.5) calc(var(--space)*3.5); }
-        .fr-section { padding: calc(var(--space)*4) calc(var(--space)*4.5); }
-      }
-
-      /* ══════════════════════════════
-         DOCUMENT ANALYZER LAYOUT
-      ══════════════════════════════ */
-      .da-section {
-        padding: calc(var(--space)*5) calc(var(--space)*7);
-        border-bottom: var(--border-width) solid var(--border);
-      }
-      .da-section:last-child { border-bottom: none; }
-      .da-section-title {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 700;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin-bottom: calc(var(--space)*3.5);
-        padding-bottom: calc(var(--space)*2);
-        border-bottom: var(--border-width) solid var(--border);
-      }
+      /* ── DOCUMENT ANALYZER: classes older saved results may still use ── */
       .da-preview-section { background: var(--bg); }
       .da-preview-box {
         font-family: 'Courier New', 'Monaco', monospace;
@@ -1117,15 +907,11 @@
         display: block;
         height: 8px;
       }
-
-      /* Highlight colors */
       mark.dh-risk        { background: var(--risk-high-bg);  color: var(--risk-high); border-radius: 2px; padding: 0 calc(var(--space)*0.5); }
       mark.dh-important   { background: var(--risk-warning-bg); color: var(--risk-warning); border-radius: 2px; padding: 0 calc(var(--space)*0.5); }
       mark.dh-favorable   { background: var(--risk-ok-bg);  color: var(--risk-ok); border-radius: 2px; padding: 0 calc(var(--space)*0.5); }
       mark.dh-definition  { background: var(--accent-soft); color: var(--accent); border-radius: 2px; padding: 0 calc(var(--space)*0.5); }
       mark.dh-obligation  { background: var(--risk-gray-bg); color: var(--risk-gray); border-radius: 2px; padding: 0 calc(var(--space)*0.5); }
-
-      /* Legend */
       .da-legend {
         display: flex;
         flex-wrap: wrap;
@@ -1139,67 +925,6 @@
         align-items: center;
         gap: 5px;
       }
-
-      .da-summary-text {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-base);
-        color: var(--text);
-        line-height: 1.75;
-        margin: 0;
-      }
-
-      /* Key Clauses */
-      .da-clauses-list {
-        display: flex;
-        flex-direction: column;
-        gap: calc(var(--space)*2.5);
-      }
-      .da-clause-card {
-        background: var(--bg);
-        border: var(--border-width) solid var(--border);
-        border-radius: var(--radius-card);
-        padding: calc(var(--space)*3.5) calc(var(--space)*4);
-      }
-      .da-clause-header {
-        display: flex;
-        align-items: center;
-        gap: calc(var(--space)*2.5);
-        margin-bottom: calc(var(--space)*2);
-      }
-      .da-clause-num {
-        width: 22px; height: 22px;
-        border-radius: 50%;
-        background: var(--accent-soft);
-        color: var(--accent);
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 800;
-        display: flex; align-items: center; justify-content: center;
-        flex-shrink: 0;
-      }
-      .da-clause-text {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        color: var(--text);
-        line-height: 1.6;
-      }
-
-      /* Pills */
-      .da-pill {
-        display: inline-block;
-        padding: 3px calc(var(--space)*2.5);
-        border-radius: var(--radius-card);
-        font-family: var(--font-sans);
-        font-size: var(--font-size-xs);
-        font-weight: 700;
-        white-space: nowrap;
-      }
-      .da-pill-red    { background: var(--risk-high-bg);  color: var(--risk-high); border: var(--border-width) solid var(--risk-high-border); }
-      .da-pill-orange { background: var(--risk-warning-bg);  color: var(--risk-warning); border: var(--border-width) solid var(--risk-warning-border); }
-      .da-pill-green  { background: var(--risk-ok-bg);  color: var(--risk-ok); border: var(--border-width) solid var(--risk-ok-border); }
-      .da-pill-yellow { background: var(--risk-warning-bg); color: var(--risk-warning); border: var(--border-width) solid var(--risk-warning-border); }
-
-      /* Risk table */
       .da-risk-table {
         display: flex;
         flex-direction: column;
@@ -1230,70 +955,21 @@
       .da-risk-concern { color: var(--text); line-height: 1.5; }
       .da-risk-action  { color: var(--risk-gray); line-height: 1.5; font-style: italic; }
 
-      /* Missing terms */
-      .da-missing-list {
-        list-style: none;
-        padding: 0; margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: calc(var(--space)*1.5);
-      }
-      .da-missing-item {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        color: var(--text);
-        padding: calc(var(--space)*2) calc(var(--space)*3.5) calc(var(--space)*2) calc(var(--space)*8);
-        position: relative;
-        background: var(--bg);
-        border: var(--border-width) solid var(--border);
-        border-left: 3px solid var(--risk-warning);
-        border-radius: 0 var(--radius) var(--radius) 0;
-        line-height: 1.5;
-      }
-      .da-missing-item::before {
-        content: '?';
-        position: absolute;
-        left: 10px;
-        top: 8px;
-        color: var(--risk-warning);
-        font-weight: 800;
-        font-size: var(--font-size-md);
-      }
-
-      /* Steps */
-      .da-steps-list {
-        list-style: none;
-        padding: 0; margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: calc(var(--space)*2);
-      }
-      .da-step-item {
-        font-family: var(--font-sans);
-        font-size: var(--font-size-md);
-        color: var(--text);
-        padding: calc(var(--space)*2.5) calc(var(--space)*3.5) calc(var(--space)*2.5) 36px;
-        position: relative;
-        background: var(--bg);
-        border: var(--border-width) solid var(--border);
-        border-radius: var(--radius);
-        line-height: 1.6;
-      }
-      .da-step-item::before {
-        content: '→';
-        position: absolute;
-        left: 14px;
-        top: 10px;
-        color: var(--accent);
-        font-weight: 700;
-      }
-
       @media (max-width: 640px) {
-        .da-risk-row { grid-template-columns: 1fr; }
-        .da-risk-header { display: none; }
-        .da-section { padding: calc(var(--space)*4) calc(var(--space)*4.5); }
+        .tool-form{padding:calc(var(--space)*4.5)}
+        .tool-form .btn{width:100%}
+        .result-banner,.fr-header{padding:calc(var(--space)*5) calc(var(--space)*4.5)}
+        .result-section,.fr-section,.da-section,.citations-section{padding:calc(var(--space)*5) calc(var(--space)*4.5)}
+        .output-actions{padding:calc(var(--space)*3.5) calc(var(--space)*4.5)}
+        .citation-list,.fr-sources-list{grid-template-columns:minmax(0,1fr)}
+        .fr-risk-item{padding:calc(var(--space)*3)}
+        .risk-table td{padding-inline:calc(var(--space)*2)}
+        .da-clause-card{grid-template-columns:24px minmax(0,1fr)}
+        .da-clause-header .da-pill{grid-column:2;grid-row:1;justify-self:start}
+        .da-clause-text{grid-row:2;margin-top:calc(var(--space)*2)}
+        .da-risk-row{grid-template-columns:1fr}
+        .da-risk-header{display:none}
       }
-
       /* ── HOW IT WORKS DEMO UPLOAD ZONE ── */
       .demo-upload-zone {
         border: 2px dashed var(--border);
@@ -1320,18 +996,6 @@
       .demo-upload-status { font-size: var(--font-size-sm); color: var(--accent); min-height: 16px; }
       .demo-upload-zone.has-file .demo-upload-status { color: var(--risk-ok); }
 
-      .da-clause-quote {
-        margin-top: calc(var(--space)*2);
-        padding: calc(var(--space)*2) calc(var(--space)*3.5);
-        border-left: 3px solid var(--accent);
-        background: var(--accent-soft);
-        border-radius: 0 var(--radius) var(--radius) 0;
-        font-family: var(--font-sans);
-        font-size: var(--font-size-sm);
-        font-style: italic;
-        color: var(--accent);
-        line-height: 1.6;
-      }
   
     /* ── PRIVACY & SECURITY PAGES ── */
     .policy-page{max-width:760px;margin:0 auto}
@@ -1369,8 +1033,6 @@
     p.panel-note{font-size:var(--font-size-md);color:var(--risk-gray);margin-top:calc(var(--space)*1.5)}
     p.how-demos-intro{font-size:var(--font-size-md);color:var(--risk-gray);margin-bottom:calc(var(--space)*7);margin-top:-8px}
     p.policy-fineprint{font-size:var(--font-size-sm);color:var(--risk-gray)}
-    p.result-disclaimer{font-size:var(--font-size-sm);color:var(--risk-gray);font-style:italic}
-    .risk-table .risk-table-area{color:var(--text-strong)}
     .fr-status-pill.is-critical{background:var(--risk-high-bg);color:var(--risk-high);border-color:var(--risk-high-border)}
     .fr-status-pill.is-possible{background:var(--risk-warning-bg);color:var(--risk-warning);border-color:var(--risk-warning-border)}
     .fr-status-pill.is-medium{background:var(--risk-warning-bg);color:var(--risk-warning);border-color:var(--risk-warning-border)}
@@ -1389,7 +1051,7 @@
     .settings-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--text-strong);border:var(--border-width) solid var(--text-strong);color:var(--on-accent);font-family:var(--font-sans);font-size:var(--font-size-md);padding:calc(var(--space)*2.5) calc(var(--space)*5);border-radius:var(--radius-card);z-index:9999;opacity:0;transition:opacity var(--duration) ease;white-space:nowrap}
 
     /* ── RISK DOTS (replace the old emoji; drawn with a border so they also print) ── */
-    .fr-status-pill::before,.fr-risk-val::before,.da-pill::before{content:'';display:inline-block;width:0;height:0;border:4px solid currentColor;border-radius:50%;margin-inline-end:6px;vertical-align:0.08em}
+    .risk-badge::before,.fr-status-pill::before,.fr-risk-val::before,.da-pill::before{content:'';display:inline-block;width:0;height:0;border:4px solid currentColor;border-radius:50%;margin-inline-end:6px;vertical-align:0.08em}
 
     /* ── SMALL-SCREEN NAV: logo and settings on the first row, links below, so nothing is cut off ── */
     @media(max-width:960px){
@@ -1515,9 +1177,11 @@
           <h2>Deal Risk Screener</h2>
           <p>Describe a cross-border transaction and receive a structured legal memo covering CFIUS exposure, sanctions risk, tariff exposure, and due diligence priorities.</p>
         </div>
+        <div class="tool-form">
         <label for="dealQuery">Describe the Deal</label>
         <textarea id="dealQuery" placeholder="e.g. Acquisition of a Chinese aluminum extrusion manufacturer in Guangdong province, $400M in annual US sales, target has existing US government contracts."></textarea>
         <button class="btn" id="dealBtn" onclick="analyzeDeal()">Analyze Deal</button>
+        </div>
         <div class="loader-wrap" id="dealLoader">
           <div class="loader-dots"><span></span><span></span><span></span></div>
           <div class="loader-label">Analyzing</div>
@@ -1558,6 +1222,7 @@
           <h2>Live Federal Search</h2>
           <p>Query a specific U.S. regulatory database by selecting it from the dropdown, then enter a company, country, product, or topic to search.</p>
         </div>
+        <div class="tool-form">
         <label for="federalDb">Select a Database</label>
         <select id="federalDb">
           <option value="OFAC">OFAC Sanctions List</option>
@@ -1569,6 +1234,7 @@
         <label for="federalQuery">Search Term</label>
         <textarea id="federalQuery" placeholder="e.g. Aluminum extrusion exporters from Guangdong province, China"></textarea>
         <button class="btn" id="federalBtn" onclick="analyzeFederal()">Search</button>
+        </div>
         <div class="loader-wrap" id="federalLoader">
           <div class="loader-dots"><span></span><span></span><span></span></div>
           <div class="loader-label">Searching</div>
@@ -1588,6 +1254,7 @@
           <h2>Document Analyzer</h2>
           <p>Upload a contract or deal document and Vislex will scan it for trade risk clauses, supply chain exposure, missing provisions, and attorney recommendations.</p>
           <p class="panel-note">Very long documents (roughly 150+ pages) may take longer to analyze, and if you ask Cicero about a specific section afterward, extremely long documents may exceed what it can review — Cicero will say so rather than guess.</p>        </div>
+        <div class="tool-form">
         <label>Upload Document</label>
         <div class="upload-zone" id="uploadZone" onclick="document.getElementById(&#39;docFile&#39;).click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
           <button type="button" class="upload-remove-btn" id="uploadRemoveBtn" title="Remove uploaded file" onclick="removeUploadedFile(event)">✕</button>
@@ -1600,6 +1267,7 @@
         <label for="docContext">Additional Context (optional)</label>
         <textarea id="docContext" placeholder="e.g. This is a supply agreement between a US buyer and a Chinese component manufacturer."></textarea>
         <button class="btn" id="docBtn" onclick="analyzeDoc()">Analyze Document</button>
+        </div>
         <div class="loader-wrap" id="docLoader">
           <div class="loader-dots"><span></span><span></span><span></span></div>
           <div class="loader-label">Analyzing Document</div>
@@ -2212,14 +1880,17 @@
       history.unshift({ id: Date.now(), type, input: input.trim().substring(0,80), outputHTML, time: new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), date: new Date().toLocaleDateString([],{month:'short',day:'numeric'}) });
       if (history.length > 30) history.pop();
       localStorage.setItem('vislex_history', JSON.stringify(history));
-      if (historyPanelOpen) renderHistory();
+      renderHistory();
     }
     function getHistory() { try { return JSON.parse(localStorage.getItem('vislex_history') || '[]'); } catch { return []; } }
     function clearHistory() { localStorage.removeItem('vislex_history'); renderHistory(); }
     function renderHistory() {
       const list = document.getElementById('historyList'), empty = document.getElementById('historyEmpty'), history = getHistory();
-      if (!history.length) { list.innerHTML = ''; list.appendChild(empty); empty.style.display = 'block'; return; }
-      empty.style.display = 'none'; list.innerHTML = '';
+      // Only remove the entries. The "no analyses yet" message has to stay in the page:
+      // wiping the whole list deleted it, and every later refresh then failed.
+      list.querySelectorAll('.history-item').forEach(el => el.remove());
+      empty.textContent = getT().historyEmpty || empty.textContent;
+      empty.style.display = history.length ? 'none' : 'block';
       history.forEach(entry => {
         const tagClass = entry.type === 'deal' ? 'history-tag-deal' : entry.type === 'federal' ? 'history-tag-federal' : 'history-tag-doc';
         const tagLabel = entry.type === 'deal' ? 'Deal' : entry.type === 'federal' ? 'Federal' : 'Doc';
@@ -2237,6 +1908,8 @@
         el.style.color = ''; el.style.background = ''; el.style.borderColor = '';
       });
       box.querySelectorAll('.fr-status-pill,.fr-risk-val,.da-pill').forEach(el => { el.textContent = el.textContent.replace(/^(🔴|🟠|🟡|🟢|⚪)\s*/u, ''); });
+      box.querySelectorAll('.fr-label').forEach(el => { el.textContent = el.textContent.replace(/^🔎\s*/u, ''); });
+      box.querySelectorAll('.result-list li > .tag').forEach(tag => { const li = tag.parentElement, span = document.createElement('span'); span.append(...li.childNodes); li.append(span); });
     }
     function restoreHistory(entry) {
       closeHistoryPanel();
@@ -2288,7 +1961,9 @@
     function stripMarkdown(text) { return text.replace(/\*\*(.*?)\*\*/g,'$1').replace(/\*(.*?)\*/g,'$1').replace(/#{1,6}\s+/g,'').replace(/`{1,3}(.*?)`{1,3}/g,'$1').trim(); }
     function escapeHtml(text) { const d = document.createElement('div'); d.textContent = text || ''; return d.innerHTML; }
     function makeSection(title, contentHTML) { const div=document.createElement('div'); div.className='result-section'; div.innerHTML='<div class="result-section-title">'+title+'</div>'+contentHTML; return div; }
-    function renderList(items) { return '<ul class="result-list">'+items.map(i=>'<li>'+stripMarkdown(i)+'</li>').join('')+'</ul>'; }
+    function renderList(items, numbered) { const tag=numbered?'ol':'ul'; return '<'+tag+' class="result-list'+(numbered?' is-numbered':'')+'">'+items.map(i=>'<li><span>'+stripMarkdown(i)+'</span></li>').join('')+'</'+tag+'>'; }
+    // Shared memo header: small label, strong title, optional risk pill at the end of the row.
+    function memoHeadHTML(label, title, pillHTML) { return '<div class="memo-head"><div><div class="memo-meta">'+label+'</div><h3>'+title+'</h3></div>'+(pillHTML||'')+'</div>'; }
     function getCitationKeys(text) {
       const t=text.toUpperCase(), keys=[];
       if(t.includes('OFAC')||t.includes('SANCTION')){keys.push('OFAC');keys.push('SDN');}
@@ -2304,7 +1979,7 @@
     function buildCitationsHTML(keys) {
       if(!keys.length)return'';
       const t = getT();
-      const items=keys.map((k,i)=>{const s=SOURCES[k];if(!s)return'';return'<div class="citation-item"><span class="cite-num">['+i+']</span><div><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">'+s.label+'</a><div class="cite-desc">'+s.desc+'</div></div></div>';}).join('');
+      const items=keys.map((k,i)=>{const s=SOURCES[k];if(!s)return'';return'<div class="citation-item"><span class="cite-num">['+(i+1)+']</span><div><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">'+s.label+'</a><div class="cite-desc">'+s.desc+'</div></div></div>';}).join('');
       return '<div class="citations-section"><div class="citations-title">'+(t.sourcesTitle||'Sources & References')+'</div><div class="citation-list">'+items+'</div></div>';
     }
     function buildActionsHTML(resultId) {
@@ -2334,7 +2009,7 @@
       // border, left accent stripe — comes along with its contents, matching on-screen
       // exactly. Action buttons (Copy / Export) inside it are hidden via the override
       // below since they aren't meaningful in an exported document.
-      const doc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Vislex Memo</title>' +
+      const doc = '<!DOCTYPE html><html dir="' + (document.documentElement.dir || 'ltr') + '"><head><meta charset="UTF-8"><title>Vislex Memo</title>' +
         '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">' +
         '<style>' + siteCSS + '</style>' +
         '<style>' +
@@ -2389,12 +2064,12 @@
       const rc=data.rating||'UNAVAILABLE';
       const ratingText=data.rating?(t.riskRatingLabel||'Risk Rating')+': '+(riskWord[rc]||rc):(t.riskUnavailable||'Rating unavailable');
       const banner=document.createElement('div'); banner.className='result-banner';
-      banner.innerHTML='<div class="memo-meta">'+(t.memoLabel||'Legal Memorandum · Vislex Trade Risk Screener')+'</div><div class="risk-badge risk-'+rc+'">'+ratingText+'</div><h3>'+(t.dealAnalysisTitle||'Deal Risk Analysis')+'</h3><p>'+stripMarkdown(data.dealSummary||'')+'</p>';
+      banner.innerHTML=memoHeadHTML(t.memoLabel||'Legal Memorandum · Vislex Trade Risk Screener', t.dealAnalysisTitle||'Deal Risk Analysis', '<div class="risk-badge risk-'+rc+'">'+ratingText+'</div>')+(data.dealSummary?'<p>'+stripMarkdown(data.dealSummary)+'</p>':'');
       containerEl.appendChild(banner);
-      if(data.dealStoppers&&data.dealStoppers.length)containerEl.appendChild(makeSection(t.dealStoppersTitle||'Deal Stoppers',renderList(data.dealStoppers)));
-      if(data.cfius)containerEl.appendChild(makeSection(t.cfiusAnalysisTitle||'CFIUS Analysis','<p style="line-height:1.7">'+stripMarkdown(data.cfius)+'</p>'));
+      if(data.dealStoppers&&data.dealStoppers.length)containerEl.appendChild(makeSection(t.dealStoppersTitle||'Deal Stoppers',renderList(data.dealStoppers,true)));
+      if(data.cfius)containerEl.appendChild(makeSection(t.cfiusAnalysisTitle||'CFIUS Analysis','<p>'+stripMarkdown(data.cfius)+'</p>'));
       if(data.regulatoryGrid&&data.regulatoryGrid.length){const rows=data.regulatoryGrid.map(row=>{const r=(row.risk||'MEDIUM').toUpperCase();return'<tr><td><strong class="risk-table-area">'+row.area+'</strong></td><td><span class="tag tag-'+r+'">'+(riskWord[r]||r)+'</span></td><td>'+stripMarkdown(row.analysis)+'</td></tr>';}).join('');containerEl.appendChild(makeSection(t.regGridTitle||'Regulatory Exposure Grid','<table class="risk-table"><thead><tr><th>'+(t.tableArea||'Area')+'</th><th>'+(t.tableRisk||'Risk')+'</th><th>'+(t.tableAnalysis||'Analysis')+'</th></tr></thead><tbody>'+rows+'</tbody></table>'));}
-      if(data.dueDiligence&&data.dueDiligence.length){const items=data.dueDiligence.map(item=>{const p=(item.priority||'MEDIUM').toUpperCase();return'<li><span class="tag tag-'+p+'" style="margin-inline-end:8px">'+(riskWord[p]||p)+'</span>'+stripMarkdown(item.action)+'</li>';}).join('');containerEl.appendChild(makeSection(t.dueDiligenceTitle||'Due Diligence Checklist','<ul class="result-list">'+items+'</ul>'));}
+      if(data.dueDiligence&&data.dueDiligence.length){const items=data.dueDiligence.map(item=>{const p=(item.priority||'MEDIUM').toUpperCase();return'<li><span><span class="tag tag-'+p+'" style="margin-inline-end:4px">'+(riskWord[p]||p)+'</span> '+stripMarkdown(item.action)+'</span></li>';}).join('');containerEl.appendChild(makeSection(t.dueDiligenceTitle||'Due Diligence Checklist','<ul class="result-list">'+items+'</ul>'));}
       if(data.rw&&data.rw.length)containerEl.appendChild(makeSection(t.rwFlagsTitle||'R&W Flags',renderList(data.rw)));
       const disc=document.createElement('div'); disc.className='result-section'; disc.innerHTML='<p class="result-disclaimer">'+(t.dealDisclaimer||'This is a research prototype, not legal advice. Verify all findings independently before any deal use.')+'</p>';
       containerEl.appendChild(disc);
@@ -2522,7 +2197,7 @@
       html += '<div class="fr-header">' +
         '<div class="fr-header-top">' +
           '<div>' +
-            '<div class="fr-label">🔎 ' + (t.frReportLabel||'Live Federal Search Report') + '</div>' +
+            '<div class="fr-label">' + (t.frReportLabel||'Live Federal Search Report') + '</div>' +
             '<div class="fr-title">' + dbName + '</div>' +
           '</div>' +
           '<span class="fr-status-pill ' + riskClass + '">' + riskLevelDisplay + '</span>' +
@@ -2669,6 +2344,7 @@
         return all.filter(l => l && l.trim()).slice(0, max||5);
       }
 
+      let topLevel = ''; // highest level among the clauses flagged below; drives the header pill
       const summaryText = getText(['SUMMARY','OVERVIEW','EXECUTIVE']);
       if (summaryText) {
         containerEl.innerHTML +=
@@ -2696,15 +2372,17 @@
           if (line.trim()) pairs.push({ concern: line, quote });
         }
 
+        topLevel = 'LOW';
         let html = '<div class="da-section"><div class="da-section-title">' + (t.daKeyClauses||'Key Clauses Found') + '</div><div class="da-clauses-list">';
         pairs.forEach((pair, idx) => {
           const up = pair.concern.toUpperCase();
-          let pill = '<span class="da-pill da-pill-orange">' + (t.daPillMedium||'Medium') + '</span>';
+          let pill = '<span class="da-pill da-pill-orange">' + (t.daPillMedium||'Medium') + '</span>'; let level = 'MEDIUM';
           if (up.includes('CRITICAL') || up.includes('HIGH') || up.includes('NO EXPORT') || up.includes('SANCTION') || up.includes('TARIFF') || up.includes('NO.*COMPLI')) {
-            pill = '<span class="da-pill da-pill-red">' + (t.daPillHighRisk||'High Risk') + '</span>';
+            pill = '<span class="da-pill da-pill-red">' + (t.daPillHighRisk||'High Risk') + '</span>'; level = 'HIGH';
           } else if (up.includes('LOW') || up.includes('FAVORABLE') || up.includes('WARRANTY')) {
-            pill = '<span class="da-pill da-pill-green">' + (t.daPillLowRisk||'Low Risk') + '</span>';
+            pill = '<span class="da-pill da-pill-green">' + (t.daPillLowRisk||'Low Risk') + '</span>'; level = 'LOW';
           }
+          if (level === 'HIGH' || (level === 'MEDIUM' && topLevel === 'LOW')) topLevel = level;
           const concern = pair.concern.length > 200 ? pair.concern.substring(0,197) + '...' : pair.concern;
           html +=
             '<div class="da-clause-card">' +
@@ -2780,6 +2458,10 @@
         html += '</ul></div>';
         containerEl.innerHTML += html;
       }
+
+      const levelText = { HIGH: t.daPillHighRisk||'High Risk', MEDIUM: t.daPillMedium||'Medium', LOW: t.daPillLowRisk||'Low Risk' };
+      containerEl.insertAdjacentHTML('afterbegin', '<div class="result-banner">' + memoHeadHTML(t.docAnalyzer||'Document Analyzer', t.daReportTitle||'Document Risk Review',
+        topLevel ? '<div class="risk-badge risk-' + topLevel + '">' + levelText[topLevel] + '</div>' : '') + '</div>');
 
       containerEl.innerHTML +=
         '<div class="da-section"><p class="result-disclaimer">' + (t.frDisclaimer||'Research prototype — not legal advice. Verify all findings independently with qualified counsel.') + '</p></div>';
@@ -3790,7 +3472,7 @@
           frDefaultSteps:['This search did not return specific action items in a parseable format. Review the summary and findings above, and consult qualified trade counsel for next steps specific to this query.'],
           frSourcesReviewed:'Related Official Resources',
           frDisclaimer:'Research prototype — not legal advice. Verify all findings independently with qualified counsel.',
-          daKeyClauses:'Key Clauses Found',
+          daReportTitle:'Document Risk Review', daKeyClauses:'Key Clauses Found',
           daPillMedium:'Medium', daPillHighRisk:'High Risk', daPillLowRisk:'Low Risk', daPillReview:'Review',
           daSupplyChain:'Supply Chain Exposure',
           daMissingTerms:'Missing or Unclear Terms',
@@ -3961,7 +3643,7 @@
           frDefaultSteps:['Verifique el nombre de la entidad y busque alias y subsidiarias.','Compare con la lista SDN de OFAC y la Lista de Entidades de BIS.','Revise cualquier acción de cumplimiento o procedimiento administrativo reciente.','Verifique entidades relacionadas, empresas matrices y empresas conjuntas.','Consulte a un asesor legal o de cumplimiento antes de proceder con cualquier transacción.'],
           frSourcesReviewed:'Recursos Oficiales Relacionados',
           frDisclaimer:'Prototipo de investigación, no asesoramiento legal. Verifique todos los hallazgos de forma independiente con un abogado calificado.',
-          daKeyClauses:'Cláusulas Clave Encontradas',
+          daReportTitle:'Revisión de riesgos del documento', daKeyClauses:'Cláusulas Clave Encontradas',
           daPillMedium:'Medio', daPillHighRisk:'Riesgo Alto', daPillLowRisk:'Riesgo Bajo', daPillReview:'Revisar',
           daSupplyChain:'Exposición de la Cadena de Suministro',
           daMissingTerms:'Términos Faltantes o Poco Claros',
@@ -4138,7 +3820,7 @@
           frDefaultSteps:["Vérifiez le nom de l'entité et recherchez les alias et filiales.","Comparez avec la liste SDN de l'OFAC et la liste des entités du BIS.","Examinez toute mesure d'application ou procédure administrative récente.",'Vérifiez les entités liées, les sociétés mères et les coentreprises.',"Consultez un conseiller juridique ou de conformité avant de procéder à toute transaction."],
           frSourcesReviewed:'Ressources Officielles Connexes',
           frDisclaimer:"Prototype de recherche, pas un conseil juridique. Vérifiez toutes les conclusions de manière indépendante auprès d'un avocat qualifié.",
-          daKeyClauses:'Clauses Clés Identifiées',
+          daReportTitle:'Analyse des risques du document', daKeyClauses:'Clauses Clés Identifiées',
           daPillMedium:'Moyen', daPillHighRisk:'Risque Élevé', daPillLowRisk:'Risque Faible', daPillReview:'À Examiner',
           daSupplyChain:"Exposition de la Chaîne d'Approvisionnement",
           daMissingTerms:'Clauses Manquantes ou Peu Claires',
@@ -4309,7 +3991,7 @@
           frDefaultSteps:['Überprüfen Sie den Namen der Einheit sowie Aliasnamen und Tochtergesellschaften.','Gleichen Sie mit der OFAC-SDN-Liste und der BIS-Entity-List ab.','Prüfen Sie aktuelle Durchsetzungsmaßnahmen oder Verwaltungsverfahren.','Überprüfen Sie verbundene Unternehmen, Muttergesellschaften und Joint Ventures.','Ziehen Sie vor jeder Transaktion einen Rechts- oder Compliance-Berater hinzu.'],
           frSourcesReviewed:'Relevante Offizielle Ressourcen',
           frDisclaimer:'Forschungsprototyp, keine Rechtsberatung. Überprüfen Sie alle Ergebnisse unabhängig mit einem qualifizierten Anwalt.',
-          daKeyClauses:'Gefundene Schlüsselklauseln',
+          daReportTitle:'Dokument-Risikoprüfung', daKeyClauses:'Gefundene Schlüsselklauseln',
           daPillMedium:'Mittel', daPillHighRisk:'Hohes Risiko', daPillLowRisk:'Geringes Risiko', daPillReview:'Prüfen',
           daSupplyChain:'Lieferketten-Exposition',
           daMissingTerms:'Fehlende oder Unklare Bestimmungen',
@@ -4479,7 +4161,7 @@
           frDefaultSteps:['核实实体名称并搜索别名和子公司。','与OFAC制裁名单和BIS实体清单进行交叉核对。','审查任何近期的执法行动或行政程序。','核查相关实体、母公司和合资企业。','在进行任何交易前，请咨询法律或合规顾问。'],
           frSourcesReviewed:'相关官方资源',
           frDisclaimer:'这是一个研究原型，不构成法律建议。请与合格律师独立核实所有发现。',
-          daKeyClauses:'发现的关键条款',
+          daReportTitle:'文件风险审查', daKeyClauses:'发现的关键条款',
           daPillMedium:'中等', daPillHighRisk:'高风险', daPillLowRisk:'低风险', daPillReview:'待审查',
           daSupplyChain:'供应链风险',
           daMissingTerms:'缺失或不明确的条款',
@@ -4649,7 +4331,7 @@
           frDefaultSteps:['تحقق من اسم الكيان وابحث عن الأسماء المستعارة والشركات التابعة.','قارن مع قائمة عقوبات OFAC SDN وقائمة كيانات BIS.','راجع أي إجراءات إنفاذ أو إجراءات إدارية حديثة.','تحقق من الكيانات ذات الصلة والشركات الأم والمشاريع المشتركة.','استشر مستشاراً قانونياً أو متخصصاً في الامتثال قبل المضي في أي معاملة.'],
           frSourcesReviewed:'موارد رسمية ذات صلة',
           frDisclaimer:'هذا نموذج بحثي أولي وليس استشارة قانونية. يرجى التحقق من جميع النتائج بشكل مستقل مع محامٍ مؤهل.',
-          daKeyClauses:'البنود الرئيسية التي تم العثور عليها',
+          daReportTitle:'مراجعة مخاطر المستند', daKeyClauses:'البنود الرئيسية التي تم العثور عليها',
           daPillMedium:'متوسط', daPillHighRisk:'مخاطر عالية', daPillLowRisk:'مخاطر منخفضة', daPillReview:'مراجعة',
           daSupplyChain:'تعرض سلسلة التوريد',
           daMissingTerms:'بنود مفقودة أو غير واضحة',
