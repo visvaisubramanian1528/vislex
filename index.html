@@ -180,7 +180,7 @@
     .eyebrow,.policy-updated,.about-bio-label,.cfius-slider-title{font-size:var(--font-size-sm);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:calc(var(--space)*2)}
     .how-features-title,.how-demos-title,.how-demo-label{font-size:var(--font-size-sm);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--risk-gray)}
     [dir="rtl"] :is(.eyebrow,.policy-updated,.about-bio-label,.cfius-slider-title,.how-features-title,.how-demos-title,.how-demo-label,.cfius-status-label,.panel-header h2){letter-spacing:0}
-    label{display:block;font-size:var(--font-size-md);font-weight:600;color:var(--text-strong);margin-bottom:calc(var(--space)*2);margin-top:calc(var(--space)*5)}
+    label,.upload-label{display:block;font-size:var(--font-size-md);font-weight:600;color:var(--text-strong);margin-bottom:calc(var(--space)*2);margin-top:calc(var(--space)*5)}
     textarea,select{width:100%;padding:calc(var(--space)*3) calc(var(--space)*3.5);font-size:var(--font-size-lg);font-family:var(--font-sans);font-weight:400;line-height:1.5;background:var(--surface);border:var(--border-width) solid var(--border-strong);border-radius:var(--radius);color:var(--text-strong);transition:border-color var(--duration) ease-out;resize:vertical}
     textarea{height:130px;display:block}
     select{appearance:none;-webkit-appearance:none;padding-inline-end:calc(var(--space)*11);background:var(--surface) var(--chevron) no-repeat right calc(var(--space)*4) center/12px;text-overflow:ellipsis;cursor:pointer}
@@ -343,20 +343,46 @@
     @media print{.result-list li,.fr-finding-card,.da-clause-card,.da-missing-item,.fr-step-item,.da-step-item,.fr-risk-item,.citation-item,.fr-source-card,.risk-table tr{break-inside:avoid}}
 
     /* ── UPLOAD ZONE ── */
-    .upload-zone{margin-top:calc(var(--space)*2);border:2px dashed var(--border);border-radius:var(--radius-card);padding:calc(var(--space)*8) calc(var(--space)*5);text-align:center;cursor:pointer;transition:all var(--duration) ease;background:var(--surface);position:relative}
-    .upload-remove-btn{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--surface);border:var(--border-width) solid var(--border-strong);color:var(--text-muted);font-size:var(--font-size-base);line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;transition:background var(--duration) ease,border-color var(--duration) ease,color var(--duration) ease;z-index:2}
-    .upload-zone.has-file .upload-remove-btn{display:flex}
-    .upload-remove-btn:hover{background:var(--risk-high-bg);border-color:var(--risk-high);color:var(--risk-high)}
-    .upload-zone:hover{border-color:var(--accent);background:var(--bg)}
-    .upload-zone.dragover{border-color:var(--accent);background:var(--bg);}
-    .upload-zone.has-file{border-color:var(--risk-ok-border);border-style:solid;background:var(--risk-ok-bg)}
+    .upload-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:calc(var(--space)*1) calc(var(--space)*4);margin-bottom:calc(var(--space)*2)}
+    .upload-label{margin:0}
+    .upload-types{font-size:var(--font-size-sm);color:var(--text-muted)}
+    .upload-zone{position:relative;min-height:176px;border:var(--border-width) dashed var(--border-strong);border-radius:var(--radius-card);background:var(--surface);cursor:pointer;transition:min-height var(--duration) ease-out,border-color var(--duration) ease-out,background var(--duration) ease-out}
+    .upload-zone.has-file{min-height:64px;border-style:solid;border-color:var(--border)}
+    .upload-zone:hover,.upload-zone:has(.upload-drop:focus-visible){border-color:var(--accent)}
+    .upload-zone.dragover{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+    .upload-zone.dragover *{pointer-events:none}
     .upload-zone.loading{cursor:progress;pointer-events:none}
-    .upload-icon{margin-bottom:calc(var(--space)*3);opacity:0.8}
-    .upload-text{font-size:var(--font-size-base);color:var(--text);margin-bottom:calc(var(--space)*2)}
-    .upload-link{color:var(--accent);text-decoration:underline;cursor:pointer}
-    .upload-types{font-size:var(--font-size-sm);letter-spacing:1.5px;text-transform:uppercase;color:var(--risk-gray);margin-bottom:calc(var(--space)*3)}
-    .upload-status{font-size:var(--font-size-md);color:var(--accent);min-height:18px}
-    .upload-zone.has-file .upload-status{color:var(--risk-ok)}
+    /* The empty prompt and the file row share the box; only one is visible, the other fades */
+    .upload-drop,.upload-file{transition:opacity var(--duration) ease-out,transform var(--duration) ease-out,visibility 0s}
+    .upload-drop{position:absolute;inset:-1px;padding:104px calc(var(--space)*5) 0;display:flex;align-items:flex-start;justify-content:center;background:none;border:none;border-radius:inherit;font:inherit;font-size:var(--font-size-base);line-height:1.4;color:var(--text);cursor:inherit}
+    .upload-file{position:relative;min-height:62px;display:flex;align-items:center;gap:calc(var(--space)*3);padding:calc(var(--space)*2.5) calc(var(--space)*3);padding-inline-start:calc(var(--space)*12)}
+    .upload-zone.has-file .upload-drop,.upload-zone:not(.has-file) .upload-file{opacity:0;visibility:hidden;transition-delay:0s,0s,var(--duration)}
+    .upload-zone:not(.has-file) .upload-file{position:absolute;inset:0 0 auto;transform:translateY(6px)}
+    .upload-lines{display:grid;justify-items:center;text-align:center}
+    .upload-lines>*{grid-area:1/1;transition:opacity var(--duration) ease-out,visibility var(--duration)}
+    .upload-release,.upload-reading,.upload-zone:is(.dragover,.loading) .upload-text{opacity:0;visibility:hidden}
+    .upload-zone.dragover .upload-release,.upload-zone.loading .upload-reading{opacity:1;visibility:visible}
+    .upload-zone.loading .upload-lines>*{transition-delay:0.15s} /* quick files never flash "Reading" */
+    .upload-release{font-weight:600;color:var(--accent)}
+    .upload-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+    /* One icon: it glides between the two layouts (see setUploadView) while the arrow turns into a check */
+    .upload-icon{position:absolute;top:56px;left:calc(50% - 14px);width:28px;height:28px;transform-origin:0 0;pointer-events:none}
+    .upload-zone.has-file .upload-icon{top:calc(50% - 10px);left:auto;inset-inline-start:calc(var(--space)*4);width:20px;height:20px}
+    .upload-icon svg{display:block;width:100%;height:100%;transition:transform var(--duration) ease-out}
+    .upload-zone:not(.has-file):is(:hover,.dragover,:has(.upload-drop:focus-visible)) .upload-icon svg{transform:translateY(-2px)}
+    .icon-upload,.icon-check{transform-box:fill-box;transform-origin:center;transition:opacity var(--duration) ease-out,transform var(--duration) ease-out}
+    .icon-check{stroke:var(--risk-ok);stroke-width:2.25}
+    .upload-zone.has-file .icon-upload,.upload-zone:not(.has-file) .icon-check,.upload-zone.loading .icon-check{opacity:0;transform:scale(0.5)}
+    .file-badge{flex-shrink:0;padding:calc(var(--space)*0.5) calc(var(--space)*1.5);border-radius:var(--space);background:var(--accent-soft);color:var(--accent);font-size:var(--font-size-xs);font-weight:700}
+    .file-text{flex:1;min-width:0;line-height:1.4}
+    .file-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--font-size-base);font-weight:600;color:var(--text-strong)}
+    [dir="rtl"] .file-name{text-align:right}
+    .upload-status{display:block;font-size:var(--font-size-sm);color:var(--risk-gray)}
+    .upload-remove-btn{flex-shrink:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:none;border:none;border-radius:var(--radius);color:var(--risk-gray);cursor:pointer;transition:background var(--duration) ease-out,color var(--duration) ease-out}
+    .upload-remove-btn svg{width:14px;height:14px}
+    .upload-remove-btn:hover{background:var(--accent-soft);color:var(--accent)}
+    p.upload-note{margin-top:calc(var(--space)*3);font-size:var(--font-size-sm);line-height:1.5;color:var(--text-muted);text-align:center;text-wrap:balance}
+    @media(prefers-reduced-motion:reduce){.upload-drop,.upload-file{transition-property:none}} /* so the control that appears can take focus at once */
 
     /* ── HOW IT WORKS ── */
     .how-features-title,.how-demos-title{margin-bottom:calc(var(--space)*5);text-align:center}
@@ -1138,7 +1164,6 @@
     .icon-accent{stroke:var(--accent)}
     .cicero-pupil{fill:var(--accent)}
     .how-feature-chip.featured{grid-column:1/-1}
-    p.panel-note{font-size:var(--font-size-md);margin-top:calc(var(--space)*2.5)}
     p.how-demos-intro{font-size:var(--font-size-base);color:var(--text);line-height:1.6;max-width:560px;margin:0 auto calc(var(--space)*6);text-align:center;text-wrap:pretty}
     p.policy-fineprint{font-size:var(--font-size-md);color:var(--risk-gray)}
     .fr-status-pill.is-severe{background:var(--risk-high);color:var(--on-accent);border-color:var(--risk-high)}
@@ -1457,24 +1482,36 @@
         <div class="panel-header">
           <div class="eyebrow" data-i18n="tools">Tools</div>
           <h2>Document Analyzer</h2>
-          <p>Upload a contract or deal document and Vislex will scan it for trade risk clauses, supply chain exposure, missing provisions, and attorney recommendations.</p>
-          <p class="panel-note">Very long documents (roughly 150+ pages) may take longer to analyze, and if you ask Cicero about a specific section afterward, extremely long documents may exceed what it can review — Cicero will say so rather than guess.</p>        </div>
-        <div class="tool-form">
-        <label>Upload Document</label>
-        <div class="upload-zone" id="uploadZone" onclick="document.getElementById(&#39;docFile&#39;).click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
-          <button type="button" class="upload-remove-btn" id="uploadRemoveBtn" title="Remove uploaded file" onclick="removeUploadedFile(event)">✕</button>
-          <input type="file" id="docFile" accept=".txt,.pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFile(event)" style="display:none">
-          <div class="upload-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" class="icon-accent" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></div>
-          <div class="upload-text">Drop your file here or <span class="upload-link">browse</span></div>
-          <div class="upload-types">TXT &nbsp;·&nbsp; PDF &nbsp;·&nbsp; DOCX &nbsp;·&nbsp; JPG &nbsp;·&nbsp; PNG</div>
-          <div class="upload-status" id="fileInfo">No file selected</div>
+          <p>Scan a contract for trade-risk clauses and gaps.</p>
         </div>
-        <label for="docContext">Additional Context (optional)</label>
-        <div class="field"><textarea id="docContext" placeholder="e.g. This is a supply agreement between a US buyer and a Chinese component manufacturer."></textarea><button type="button" class="field-clear" aria-label="Clear text" data-i18n-label="clearText"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div>
+        <div class="tool-form">
+        <div class="upload-head">
+          <span class="upload-label" id="uploadLabel" data-i18n="docUploadLabel">Upload Document</span>
+          <span class="upload-types" id="uploadTypes" data-i18n="docAccepts">Accepts TXT, PDF, DOCX, JPG, PNG</span>
+        </div>
+        <input type="file" id="docFile" accept=".txt,.pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFile(event)" style="display:none">
+        <div class="upload-zone" id="uploadZone" onclick="openFilePicker()" ondragenter="handleDragOver(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <button type="button" class="upload-drop" id="uploadDrop" aria-labelledby="uploadLabel uploadPrompt" aria-describedby="uploadTypes">
+            <span class="upload-lines" id="uploadPrompt">
+              <span class="upload-text">Drop your file here or <span class="upload-link">browse</span></span>
+              <span class="upload-release" data-i18n="docRelease">Release to upload</span>
+              <span class="upload-reading" data-i18n="docReading">Reading file…</span>
+            </span>
+          </button>
+          <span class="upload-icon" id="uploadIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" class="icon-accent" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="icon-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></g><polyline class="icon-check" points="4 12.5 9.5 18 20 6.5"></polyline></svg></span>
+          <div class="upload-file">
+            <span class="file-badge" id="fileBadge"></span>
+            <span class="file-text"><span class="file-name" id="fileName" dir="auto"></span><span class="upload-status" id="fileInfo"></span></span>
+            <button type="button" class="upload-remove-btn" id="uploadRemoveBtn" aria-label="Remove file" data-i18n-label="docRemoveFile" onclick="removeUploadedFile(event)"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
+          </div>
+        </div>
+        <label for="docContext" data-i18n="docContextLabel">Additional Context (optional)</label>
+        <div class="field"><textarea id="docContext" placeholder="e.g. Supply agreement between a US buyer and a Chinese manufacturer"></textarea><button type="button" class="field-clear" aria-label="Clear text" data-i18n-label="clearText"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div>
         <div class="run-slot">
           <button class="btn" id="docBtn" onclick="analyzeDoc()">Analyze Document</button>
           <div class="run-progress" aria-hidden="true"><span class="run-track"><span class="run-fill"></span></span><span class="run-label" data-i18n="runLabel">Analyzing…</span></div>
         </div>
+        <p class="upload-note" data-i18n="docLongNote">Documents over about 150 pages may take longer, and Cicero may see only part of the longest ones.</p>
         </div>
         <div class="loader-wrap" id="docLoader">
           <div class="skeleton" aria-hidden="true"><div class="result-banner"><div class="memo-head"><div><span class="sk sk-label" style="width:190px"></span><span class="sk sk-title" style="width:240px"></span></div><span class="sk sk-pill" style="width:132px"></span></div></div><div class="result-section"><span class="sk sk-label" style="width:130px"></span><span class="sk" style="width:100%"></span><span class="sk" style="width:96%"></span><span class="sk" style="width:72%"></span></div><div class="result-section"><span class="sk sk-label" style="width:130px"></span><div class="sk-row"><span class="sk sk-num"></span><span class="sk" style="width:84%"></span></div><div class="sk-row"><span class="sk sk-num"></span><span class="sk" style="width:76%"></span></div><div class="sk-row"><span class="sk sk-num"></span><span class="sk" style="width:66%"></span></div></div><div class="result-section"><span class="sk sk-label" style="width:130px"></span><div class="sk-row"><span class="sk sk-num"></span><span class="sk" style="width:72%"></span></div><div class="sk-row"><span class="sk sk-num"></span><span class="sk" style="width:58%"></span></div></div><div class="result-section"><span class="sk sk-label" style="width:130px"></span><div class="sk-row"><span class="sk sk-num"></span><span class="sk" style="width:66%"></span></div><div class="sk-row"><span class="sk sk-num"></span><span class="sk" style="width:74%"></span></div></div></div>
@@ -1987,9 +2024,7 @@
         document.getElementById('docResult').style.display = 'none'; document.getElementById('docResult').innerHTML = ''; document.getElementById('docResult').classList.remove('handoff');
         document.getElementById('docError').style.display = 'none'; document.getElementById('docLoader').classList.remove('active');
         document.getElementById('docBtn').innerText = getT().analyzeDoc;
-        document.getElementById('fileInfo').innerText = 'No file selected';
-        document.getElementById('uploadZone').classList.remove('has-file','loading','dragover');
-        document.getElementById('docFile').value = '';
+        clearUpload();
       }
     }
 
@@ -3028,30 +3063,77 @@
 
     /* DOCUMENT ANALYZER */
     function handleDragOver(e){e.preventDefault();document.getElementById('uploadZone').classList.add('dragover');}
-    function handleDragLeave(e){document.getElementById('uploadZone').classList.remove('dragover');}
+    function handleDragLeave(e){if(e.relatedTarget&&e.currentTarget.contains(e.relatedTarget))return;document.getElementById('uploadZone').classList.remove('dragover');}
     function handleDrop(e){e.preventDefault();document.getElementById('uploadZone').classList.remove('dragover');const file=e.dataTransfer.files[0];if(file)processFile(file);}
     function handleFile(event){const file=event.target.files[0];if(file)processFile(file);}
+    /* What the upload box shows. File reading itself is in processFile and the read/extract functions. */
+    let uploadedFile = null; // the file in the row: name, size, and whether it is still being read or very long
+    function openFilePicker(){if(!document.getElementById('uploadZone').classList.contains('loading'))document.getElementById('docFile').click();}
+    function formatFileSize(bytes) {
+      const mb = bytes >= 1e6, value = Math.max(bytes / (mb ? 1e6 : 1e3), 0.1);
+      return new Intl.NumberFormat(document.documentElement.lang + '-u-nu-latn', { style: 'unit', unit: mb ? 'megabyte' : 'kilobyte', maximumFractionDigits: value < 10 ? 1 : 0 }).format(value);
+    }
+    function renderFileRow() {
+      if (!uploadedFile) return;
+      const t = getT(), { name, size, reading, large } = uploadedFile, nameEl = document.getElementById('fileName');
+      nameEl.textContent = nameEl.title = name;
+      document.getElementById('fileBadge').textContent = name.split('.').pop().toUpperCase();
+      document.getElementById('fileInfo').textContent = reading ? t.docReading : formatFileSize(size) + (large ? ' · ' + t.docLarge : '');
+    }
+    // Switches between the empty box and the file row; the icon glides from its old place to its new one
+    function setUploadView(hasFile) {
+      const zone = document.getElementById('uploadZone'), icon = document.getElementById('uploadIcon');
+      if (zone.classList.contains('has-file') === hasFile) return;
+      const hadFocus = zone.contains(document.activeElement), from = icon.getBoundingClientRect();
+      zone.classList.toggle('has-file', hasFile);
+      const to = icon.getBoundingClientRect();
+      if (to.width && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) icon.animate([{ transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${from.width / to.width})` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+      if (hadFocus) document.getElementById(hasFile ? 'uploadRemoveBtn' : 'uploadDrop').focus({ preventScroll: true });
+    }
+    function showUploadReading(file) {
+      const zone = document.getElementById('uploadZone');
+      zone.classList.add('loading');
+      if (zone.classList.contains('has-file')) { uploadedFile = { name: file.name, size: file.size, reading: true }; renderFileRow(); }
+      announce(getT().docReading);
+    }
+    function setUploadSuccess(file) {
+      if (!uploadedImageData && !uploadedFileText.trim()) { rejectUpload(); return; } // for example a scanned PDF with no text in it
+      uploadedFile = { name: file.name, size: file.size, large: uploadedFileText.length > 500000 };
+      document.getElementById('uploadZone').classList.remove('loading');
+      renderFileRow(); setUploadView(true);
+      announce(getT().docFileReady.replace('{name}', () => file.name));
+    }
+    function clearUpload() {
+      uploadedFile = null;
+      document.getElementById('uploadZone').classList.remove('loading', 'dragover');
+      document.getElementById('docFile').value = '';
+      setUploadView(false);
+      setTimeout(() => { if (!uploadedFile) ['fileName', 'fileBadge', 'fileInfo'].forEach(id => { const el = document.getElementById(id); el.textContent = ''; el.removeAttribute('title'); }); }, 250); // after the row has faded
+    }
+    function rejectUpload() {
+      uploadedFileText = ""; uploadedImageData = null; uploadedImageType = null;
+      clearUpload(); showToast(getT().fileError, "error"); shake("uploadZone");
+    }
     async function processFile(file) {
-      const fileInfo=document.getElementById("fileInfo"),zone=document.getElementById("uploadZone");
+      const zone=document.getElementById("uploadZone");
       const ext=file.name.toLowerCase().split('.').pop();
       uploadedFileText="";uploadedImageData=null;uploadedImageType=null;
-      fileInfo.innerText="Reading "+file.name+"...";zone.classList.add('loading');
+      showUploadReading(file);
       try{
-       if(ext==='txt'){uploadedFileText=await readAsText(file);setUploadSuccess(file.name,uploadedFileText.length+" characters");}
-        else if(ext==='pdf'){fileInfo.innerText="Extracting text from PDF...";uploadedFileText=await extractPDF(file);const sizeNote=uploadedFileText.length>500000?" — large document, analysis may take longer":"";setUploadSuccess(file.name,uploadedFileText.length+" characters extracted"+sizeNote);}
-        else if(ext==='docx'||ext==='doc'){fileInfo.innerText="Extracting text...";uploadedFileText=await extractDOCX(file);const sizeNote=uploadedFileText.length>500000?" — large document, analysis may take longer":"";setUploadSuccess(file.name,uploadedFileText.length+" characters extracted"+sizeNote);}
-        else if(['jpg','jpeg','png'].includes(ext)){const result=await readAsBase64(file);uploadedImageData=result.data;uploadedImageType=result.type;setUploadSuccess(file.name,"Image ready for analysis");}
-        else{fileInfo.innerText="Unsupported file type.";showToast(getT().fileError,"error");shake("uploadZone");}
-      }catch(err){fileInfo.innerText="Error reading file: "+err.message;showToast(getT().fileError,"error");shake("uploadZone");}
-      zone.classList.remove('loading');
+       if(ext==='txt'){uploadedFileText=await readAsText(file);setUploadSuccess(file);}
+        else if(ext==='pdf'){uploadedFileText=await extractPDF(file);setUploadSuccess(file);}
+        else if(ext==='docx'||ext==='doc'){uploadedFileText=await extractDOCX(file);setUploadSuccess(file);}
+        else if(['jpg','jpeg','png'].includes(ext)){const result=await readAsBase64(file);uploadedImageData=result.data;uploadedImageType=result.type;setUploadSuccess(file);}
+        else rejectUpload();
+      }catch(err){rejectUpload();}
+      zone.classList.remove('loading');document.getElementById('docFile').value=''; // so the same file can be chosen again
     }
-      function setUploadSuccess(filename,detail){document.getElementById("uploadZone").classList.add('has-file');document.getElementById("fileInfo").innerHTML="<strong>"+escapeHtml(filename)+"</strong> — "+escapeHtml(detail);}
-      function removeUploadedFile(event) {
-        if (event) { event.preventDefault(); event.stopPropagation(); }      uploadedFileText = ""; uploadedImageData = null; uploadedImageType = null;
-      const zone = document.getElementById("uploadZone"), fileInput = document.getElementById("docFile"), fileInfo = document.getElementById("fileInfo");
-      zone.classList.remove('has-file', 'loading', 'dragover');
-      fileInput.value = "";
-      fileInfo.innerText = "No file selected";
+    function removeUploadedFile(event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      if (event && document.getElementById('uploadZone').classList.contains('loading')) return;
+      uploadedFileText = ""; uploadedImageData = null; uploadedImageType = null;
+      clearUpload();
+      if (event) announce(getT().docFileRemoved);
     }
     function readAsText(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=()=>rej(new Error("Could not read file"));r.readAsText(file);});}
     function readAsBase64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>{res({data:e.target.result.split(',')[1],type:file.type});};r.onerror=()=>rej(new Error("Could not read image"));r.readAsDataURL(file);});}
@@ -3789,14 +3871,15 @@
           search:'Search',
           // Doc analyzer
           docAnalyzer:'Document Analyzer',
-          docDesc:'Upload a contract or deal document and Vislex will scan it for trade risk clauses, supply chain exposure, missing provisions, and attorney recommendations.',
+          docDesc:'Scan a contract for trade-risk clauses and gaps.',
           docUploadLabel:'Upload Document',
           docContextLabel:'Additional Context (optional)',
-          docContextPlaceholder:'e.g. This is a supply agreement between a US buyer and a Chinese component manufacturer.',
+          docContextPlaceholder:'e.g. Supply agreement between a US buyer and a Chinese manufacturer',
           analyzeDoc:'Analyze Document',
           docUploadText:'Drop your file here or',
           docUploadBrowse:'browse',
-          docNoFile:'No file selected',
+          docAccepts:'Accepts TXT, PDF, DOCX, JPG, PNG', docRelease:'Release to upload', docReading:'Reading file…', docRemoveFile:'Remove file', docFileReady:'File ready: {name}', docFileRemoved:'File removed', docLarge:'Large document, analysis may take longer', docLongNote:'Documents over about 150 pages may take longer, and Cicero may see only part of the longest ones.',
+         
           // How it works
           howTitle:'How It Works',
           howDesc:'Click "Run Live Demo" on any tool below — each one calls the real API and generates a genuine result. Allow 10–20 seconds for the analysis to complete.',
@@ -3984,7 +4067,10 @@
           dealDesc:'Describa una transacción transfronteriza y reciba un memorando legal estructurado sobre exposición CFIUS, riesgo de sanciones y prioridades de diligencia.',
           dealLabel:'Describa el Acuerdo', dealPlaceholder:'ej. Adquisición de un fabricante chino de extrusión de aluminio...', analyze:'Analizar Acuerdo',
           federalSearch:'Búsqueda Federal en Vivo', federalDesc:'Consulte una base de datos regulatoria específica de EE.UU.', federalDbLabel:'Seleccionar Base de Datos', federalLabel:'Término de Búsqueda', federalPlaceholder:'ej. Exportadores de extrusión de aluminio de China', search:'Buscar',
-          docAnalyzer:'Analizador de Documentos', docDesc:'Suba un contrato y Vislex lo escaneará en busca de cláusulas de riesgo comercial.', docUploadLabel:'Subir Documento', docContextLabel:'Contexto Adicional (opcional)', docContextPlaceholder:'ej. Este es un acuerdo de suministro entre un comprador de EE.UU. y un fabricante chino.', analyzeDoc:'Analizar Documento', docUploadText:'Suelta tu archivo aquí o', docUploadBrowse:'busca', docNoFile:'Ningún archivo seleccionado',
+          docAnalyzer:'Analizador de Documentos', docDesc:'Revise un contrato en busca de cláusulas de riesgo comercial y omisiones.', docUploadLabel:'Subir Documento', docContextLabel:'Contexto Adicional (opcional)', docContextPlaceholder:'ej. Acuerdo de suministro entre un comprador de EE. UU. y un fabricante chino', analyzeDoc:'Analizar Documento', docUploadText:'Suelta tu archivo aquí o', docUploadBrowse:'busca',
+          // Needs human translation review: the next line, plus docDesc and docContextPlaceholder above
+          docAccepts:'Admite TXT, PDF, DOCX, JPG, PNG', docRelease:'Suelte para subir', docReading:'Leyendo el archivo…', docRemoveFile:'Quitar archivo', docFileReady:'Archivo listo: {name}', docFileRemoved:'Archivo quitado', docLarge:'Documento extenso, el análisis puede tardar más', docLongNote:'Los documentos de más de unas 150 páginas pueden tardar más, y Cicero puede ver solo una parte de los más largos.',
+         
           howTitle:'Cómo Funciona', howDesc:'Haga clic en "Demo en Vivo" — cada uno llama a la API real. Espere 10–20 segundos.', keyFeatures:'Características Clave', interactiveDemos:'Demostraciones Interactivas', runLiveDemo:'Demo en Vivo ↗', tryLive:'Probar en Vivo ↗',
           aboutTitle:'Acerca de Vislex', aboutDesc:'La historia detrás de la herramienta.', builtBy:'Creado Por', disclaimer:'Este es un prototipo de investigación, no asesoramiento legal.',
           historyTitle:'Historial', clearAll:'Borrar todo', historyEmpty:'Sin análisis aún. Use una herramienta para ver el historial.',
@@ -4156,10 +4242,13 @@
           federalSearch:"Recherche Fédérale en Direct", federalDesc:"Interrogez une base de données réglementaire américaine.",
           federalDbLabel:"Sélectionner une Base de Données", federalLabel:"Terme de Recherche",
           federalPlaceholder:"ex. Exportateurs d'aluminium de Chine", search:"Rechercher",
-          docAnalyzer:"Analyseur de Documents", docDesc:"Téléchargez un contrat et Vislex le scannera pour détecter les risques.",
+          docAnalyzer:"Analyseur de Documents", docDesc:'Repérez les clauses de risque commercial et les lacunes d’un contrat.',
           docUploadLabel:"Télécharger un Document", docContextLabel:"Contexte Supplémentaire (optionnel)",
-          docContextPlaceholder:"ex. Ceci est un accord de fourniture entre un acheteur américain et un fabricant chinois.",
-          analyzeDoc:"Analyser le Document", docUploadText:"Déposez votre fichier ici ou", docUploadBrowse:"parcourir", docNoFile:"Aucun fichier sélectionné",
+          docContextPlaceholder:'ex. Accord de fourniture entre un acheteur américain et un fabricant chinois',
+          analyzeDoc:"Analyser le Document", docUploadText:"Déposez votre fichier ici ou", docUploadBrowse:"parcourir",
+          // Needs human translation review: the next line, plus docDesc and docContextPlaceholder above
+          docAccepts:'Formats acceptés : TXT, PDF, DOCX, JPG, PNG', docRelease:'Relâchez pour importer', docReading:'Lecture du fichier…', docRemoveFile:'Retirer le fichier', docFileReady:'Fichier prêt : {name}', docFileRemoved:'Fichier retiré', docLarge:'Document volumineux, l’analyse peut prendre plus de temps', docLongNote:'Au-delà d’environ 150 pages, l’analyse peut prendre plus de temps et Cicero peut ne voir qu’une partie des documents les plus longs.',
+         
           howTitle:"Comment Ça Marche", howDesc:"Cliquez sur Démo en Direct — attendez 10–20 secondes.",
           keyFeatures:"Fonctionnalités Clés", interactiveDemos:"Démos Interactives", runLiveDemo:"Démo en Direct ↗", tryLive:"Essayer en Direct ↗",
           aboutTitle:"À Propos de Vislex", aboutDesc:"L'histoire derrière l'outil.", builtBy:"Créé Par",
@@ -4330,7 +4419,10 @@
           dealScreener:'Deal-Risikoprüfer',
           dealDesc:'Beschreiben Sie eine grenzüberschreitende Transaktion und erhalten Sie ein strukturiertes Rechtsgutachten zu CFIUS, Sanktionen und Due-Diligence-Prioritäten.', dealLabel:'Deal Beschreiben', dealPlaceholder:'z.B. Erwerb eines chinesischen Aluminium-Herstellers...', analyze:'Analysieren',
           federalSearch:'Bundessuche in Echtzeit', federalDesc:'Befragen Sie eine spezifische US-Regulierungsdatenbank.', federalDbLabel:'Datenbank Auswählen', federalLabel:'Suchbegriff', federalPlaceholder:'z.B. Aluminium-Exporteure aus Guangdong, China', search:'Suchen',
-          docAnalyzer:'Dokumentenanalyse', docDesc:'Laden Sie einen Vertrag hoch und Vislex prüft ihn auf Handelsrisiken.', docUploadLabel:'Dokument Hochladen', docContextLabel:'Zusätzlicher Kontext (optional)', docContextPlaceholder:'z.B. Dies ist ein Liefervertrag zwischen einem US-Käufer und einem chinesischen Hersteller.', analyzeDoc:'Dokument Analysieren', docUploadText:'Datei hier ablegen oder', docUploadBrowse:'durchsuchen', docNoFile:'Keine Datei ausgewählt',
+          docAnalyzer:'Dokumentenanalyse', docDesc:'Einen Vertrag auf Handelsrisiken und Lücken prüfen.', docUploadLabel:'Dokument Hochladen', docContextLabel:'Zusätzlicher Kontext (optional)', docContextPlaceholder:'z. B. Liefervertrag zwischen einem US-Käufer und einem chinesischen Hersteller', analyzeDoc:'Dokument Analysieren', docUploadText:'Datei hier ablegen oder', docUploadBrowse:'durchsuchen',
+          // Needs human translation review: the next line, plus docDesc and docContextPlaceholder above
+          docAccepts:'Unterstützt TXT, PDF, DOCX, JPG, PNG', docRelease:'Zum Hochladen loslassen', docReading:'Datei wird gelesen…', docRemoveFile:'Datei entfernen', docFileReady:'Datei bereit: {name}', docFileRemoved:'Datei entfernt', docLarge:'Großes Dokument, die Analyse kann länger dauern', docLongNote:'Dokumente über etwa 150 Seiten können länger dauern, und Cicero sieht bei den längsten möglicherweise nur einen Teil.',
+         
           howTitle:'Wie es Funktioniert', howDesc:'Klicken Sie auf "Live Demo" — jedes Tool ruft die echte API auf. Warten Sie 10–20 Sekunden.', keyFeatures:'Hauptfunktionen', interactiveDemos:'Interaktive Demos', runLiveDemo:'Live Demo ↗', tryLive:'Live Testen ↗',
           aboutTitle:'Über Vislex', aboutDesc:'Die Geschichte hinter dem Tool.', builtBy:'Erstellt Von', disclaimer:'Dies ist ein Forschungsprototyp, keine Rechtsberatung.',
           historyTitle:'Verlauf', clearAll:'Alles löschen', historyEmpty:'Noch keine Analysen. Verwenden Sie ein Tool, um den Verlauf zu sehen.',
@@ -4499,7 +4591,10 @@
           dealScreener:'交易风险筛查器',
           dealDesc:'描述一项跨境交易，获取涵盖CFIUS审查、制裁风险和尽职调查优先事项的结构化法律备忘录。', dealLabel:'描述交易', dealPlaceholder:'例如：收购广东省中国铝挤压制造商，年销售额4亿美元...', analyze:'分析交易',
           federalSearch:'联邦数据库实时搜索', federalDesc:'选择特定的美国监管数据库并输入查询词。', federalDbLabel:'选择数据库', federalLabel:'搜索词', federalPlaceholder:'例如：广东省铝挤压出口商', search:'搜索',
-          docAnalyzer:'文件分析器', docDesc:'上传合同，Vislex将扫描贸易风险条款、供应链风险和遗漏条款。', docUploadLabel:'上传文件', docContextLabel:'附加背景（可选）', docContextPlaceholder:'例如：这是一份美国买家与中国组件制造商之间的供应协议。', analyzeDoc:'分析文件', docUploadText:'将文件拖放到此处或', docUploadBrowse:'浏览', docNoFile:'未选择文件',
+          docAnalyzer:'文件分析器', docDesc:'扫描合同中的贸易风险条款和遗漏内容。', docUploadLabel:'上传文件', docContextLabel:'附加背景（可选）', docContextPlaceholder:'例如：美国买家与中国制造商之间的供应协议', analyzeDoc:'分析文件', docUploadText:'将文件拖放到此处或', docUploadBrowse:'浏览',
+          // Needs human translation review: the next line, plus docDesc and docContextPlaceholder above
+          docAccepts:'支持 TXT、PDF、DOCX、JPG、PNG', docRelease:'松开即可上传', docReading:'正在读取文件…', docRemoveFile:'移除文件', docFileReady:'文件已就绪：{name}', docFileRemoved:'文件已移除', docLarge:'文件较大，分析可能需要更长时间', docLongNote:'超过约150页的文件可能需要更长时间，对于最长的文件，Cicero可能只能看到其中一部分。',
+         
           howTitle:'使用方法', howDesc:'点击"实时演示"——每个工具都调用真实API，请等待10-20秒。', keyFeatures:'主要功能', interactiveDemos:'互动演示', runLiveDemo:'实时演示 ↗', tryLive:'立即试用 ↗',
           aboutTitle:'关于Vislex', aboutDesc:'工具背后的故事。', builtBy:'开发者', disclaimer:'这是一个研究原型，不构成法律建议。',
           historyTitle:'历史记录', clearAll:'清除全部', historyEmpty:'暂无分析记录。使用工具后将在此显示历史。',
@@ -4668,7 +4763,10 @@
           dealScreener:'فاحص مخاطر الصفقة',
           dealDesc:'صف معاملة عابرة للحدود واحصل على مذكرة قانونية منظمة تغطي تعرض CFIUS ومخاطر العقوبات وأولويات العناية الواجبة.', dealLabel:'صف الصفقة', dealPlaceholder:'مثال: الاستحواذ على مصنع صيني لبثق الألومنيوم...', analyze:'تحليل الصفقة',
           federalSearch:'البحث الفيدرالي المباشر', federalDesc:'استعلم عن قاعدة بيانات تنظيمية أمريكية محددة.', federalDbLabel:'اختر قاعدة البيانات', federalLabel:'مصطلح البحث', federalPlaceholder:'مثال: مصدرو بثق الألومنيوم من الصين', search:'بحث',
-          docAnalyzer:'محلل المستندات', docDesc:'قم بتحميل عقد وسيقوم Vislex بفحصه بحثاً عن بنود المخاطر التجارية.', docUploadLabel:'تحميل المستند', docContextLabel:'سياق إضافي (اختياري)', docContextPlaceholder:'مثال: هذه اتفاقية توريد بين مشترٍ أمريكي ومصنع صيني.', analyzeDoc:'تحليل المستند', docUploadText:'أسقط ملفك هنا أو', docUploadBrowse:'تصفح', docNoFile:'لم يتم اختيار ملف',
+          docAnalyzer:'محلل المستندات', docDesc:'افحص العقد بحثاً عن بنود المخاطر التجارية والثغرات.', docUploadLabel:'تحميل المستند', docContextLabel:'سياق إضافي (اختياري)', docContextPlaceholder:'مثال: اتفاقية توريد بين مشترٍ أمريكي ومصنّع صيني', analyzeDoc:'تحليل المستند', docUploadText:'أسقط ملفك هنا أو', docUploadBrowse:'تصفح',
+          // Needs human translation review: the next line, plus docDesc and docContextPlaceholder above
+          docAccepts:'الصيغ المقبولة: TXT، PDF، DOCX، JPG، PNG', docRelease:'أفلت الملف للتحميل', docReading:'جارٍ قراءة الملف…', docRemoveFile:'إزالة الملف', docFileReady:'الملف جاهز: {name}', docFileRemoved:'أُزيل الملف', docLarge:'مستند كبير، قد يستغرق التحليل وقتاً أطول', docLongNote:'قد تستغرق المستندات التي تزيد عن نحو 150 صفحة وقتاً أطول، وقد لا يرى Cicero سوى جزء من أطولها.',
+         
           howTitle:'كيف يعمل', howDesc:'انقر على "عرض مباشر" — كل أداة تستدعي واجهة برمجية حقيقية. انتظر 10-20 ثانية.', keyFeatures:'الميزات الرئيسية', interactiveDemos:'عروض تفاعلية', runLiveDemo:'عرض مباشر ↗', tryLive:'جرب مباشرةً ↗',
           aboutTitle:'حول Vislex', aboutDesc:'القصة وراء الأداة.', builtBy:'أُنشئ بواسطة', disclaimer:'هذا نموذج أولي للبحث وليس استشارة قانونية.',
           historyTitle:'السجل', clearAll:'مسح الكل', historyEmpty:'لا تحليلات بعد. استخدم أداة لرؤية السجل هنا.',
@@ -4929,8 +5027,7 @@
         if (docCtx) docCtx.placeholder = t.docContextPlaceholder;
         const uploadText = document.querySelector('.upload-text');
         if (uploadText) uploadText.innerHTML = t.docUploadText + ' <span class="upload-link">' + t.docUploadBrowse + '</span>';
-        const fileInfo = document.getElementById('fileInfo');
-        if (fileInfo && fileInfo.innerText === 'No file selected') fileInfo.innerText = t.docNoFile;
+        renderFileRow();
 
         // ── HOW IT WORKS ──
         const howh = document.querySelector('#panel-how .panel-header h2');
